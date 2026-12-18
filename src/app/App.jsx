@@ -4,6 +4,9 @@ import LoginPage from "../features/auth/pages/LoginPage";
 import RegisterPage from "../features/auth/pages/RegisterPage";
 import ForgotPasswordPage from "../features/auth/pages/ForgotPasswordPage";
 import DashboardPage from "../features/dashboard/pages/DashboardPage";
+import StudentDashboardPage from "../features/dashboard/pages/StudentDashboardPage";
+import CareerPathPage from "../features/career-path/pages/CareerPathPage";
+import WhatIfAnalysisPage from "../features/career-path/pages/WhatIfAnalysisPage";
 import PersonalProfilePage from "../features/profile/pages/PersonalProfilePage";
 import AcademicProfilePage from "../features/profile/pages/AcademicProfilePage";
 import SkillsPage from "../features/skills/pages/SkillsPage";
@@ -87,6 +90,10 @@ export default function App() {
 
             <Route element={<RequireRole allowedRoles={["student"]} />}>
               <Route
+                path="/app/student/dashboard"
+                element={<StudentDashboardPage />}
+              />
+              <Route
                 path="/app/profile/academic"
                 element={<AcademicProfilePage />}
               />
@@ -95,8 +102,25 @@ export default function App() {
 
             <Route element={<RequireRole allowedRoles={["student", "admin"]} />}>
               <Route
+                path="/app/student/career-path"
+                element={<CareerPathPage />}
+              />
+              <Route
                 path="/app/verification"
                 element={<StudentVerificationPage />}
+              />
+            </Route>
+
+            <Route
+              element={
+                <RequireRole
+                  allowedRoles={["student", "placement_officer", "admin"]}
+                />
+              }
+            >
+              <Route
+                path="/app/analytics/what-if"
+                element={<WhatIfAnalysisPage />}
               />
             </Route>
 

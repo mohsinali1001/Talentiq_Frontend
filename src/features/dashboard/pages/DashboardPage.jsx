@@ -4,14 +4,17 @@ import {
   Award,
   BadgeCheck,
   ClipboardCheck,
+  Compass,
   GraduationCap,
+  SlidersHorizontal,
   User,
 } from "lucide-react";
 import { useAuth } from "../../../app/providers/AuthProvider";
 import Card from "../../../components/ui/Card";
 import { formatRoleLabel } from "../../../lib/utils/formatters";
+import StudentDashboardView from "../components/StudentDashboardView";
 
-const QUICK_ACTIONS = [
+const WORKSPACE_ACTIONS = [
   {
     to: "/app/profile",
     title: "Personal Profile",
@@ -19,6 +22,38 @@ const QUICK_ACTIONS = [
       "Update your display name and manage your history and officer-sharing consent settings.",
     icon: User,
     roles: null,
+  },
+  {
+    to: "/app/student/career-path",
+    title: "Career Path",
+    description:
+      "Browse career roles and run graph search or algorithm comparisons.",
+    icon: Compass,
+    roles: ["admin"],
+  },
+  {
+    to: "/app/analytics/what-if",
+    title: "Placement What-If Analysis",
+    description:
+      "Compare baseline and simulated student placement profiles safely.",
+    icon: SlidersHorizontal,
+    roles: ["placement_officer", "admin"],
+  },
+  {
+    to: "/app/verification",
+    title: "University Verification",
+    description:
+      "Submit enrollment details and track academic verification status.",
+    icon: BadgeCheck,
+    roles: ["admin"],
+  },
+  {
+    to: "/app/verification/review",
+    title: "Verification Review",
+    description:
+      "Review pending student verification requests and record approval decisions.",
+    icon: ClipboardCheck,
+    roles: ["placement_officer", "admin"],
   },
   {
     to: "/app/profile/academic",
@@ -36,28 +71,16 @@ const QUICK_ACTIONS = [
     icon: Award,
     roles: ["student"],
   },
-  {
-    to: "/app/verification",
-    title: "University Verification",
-    description:
-      "Submit your enrollment details and track academic verification status.",
-    icon: BadgeCheck,
-    roles: ["student", "admin"],
-  },
-  {
-    to: "/app/verification/review",
-    title: "Verification Review",
-    description:
-      "Review pending student verification requests and record approval decisions.",
-    icon: ClipboardCheck,
-    roles: ["placement_officer", "admin"],
-  },
 ];
 
 export default function DashboardPage() {
   const { profile, role } = useAuth();
 
-  const availableActions = QUICK_ACTIONS.filter(
+  if (role === "student") {
+    return <StudentDashboardView />;
+  }
+
+  const availableActions = WORKSPACE_ACTIONS.filter(
     (action) => !action.roles || (role && action.roles.includes(role)),
   );
 
@@ -73,8 +96,7 @@ export default function DashboardPage() {
         </h1>
 
         <p className="mt-2 text-slate-500">
-          Manage your TalentIQ profile, academic credentials, skills, and
-          verification workflows.
+          Access your authorized TalentIQ workspace tools below.
         </p>
       </div>
 

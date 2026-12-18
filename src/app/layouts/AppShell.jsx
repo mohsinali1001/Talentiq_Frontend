@@ -4,10 +4,12 @@ import {
   Award,
   BadgeCheck,
   ClipboardCheck,
+  Compass,
   GraduationCap,
   LayoutDashboard,
   LogOut,
   Menu,
+  SlidersHorizontal,
   User,
   X,
 } from "lucide-react";
@@ -20,6 +22,18 @@ const NAV_ITEMS = [
     label: "Dashboard",
     icon: LayoutDashboard,
     roles: null,
+  },
+  {
+    to: "/app/student/career-path",
+    label: "Career Path",
+    icon: Compass,
+    roles: ["student", "admin"],
+  },
+  {
+    to: "/app/analytics/what-if",
+    label: "What-If Analysis",
+    icon: SlidersHorizontal,
+    roles: ["student", "placement_officer", "admin"],
   },
   {
     to: "/app/profile",

@@ -10,8 +10,8 @@
 - **Frontend stack:** React 19, Vite 8, JavaScript, Tailwind CSS v4, React Router v7, TanStack Query v5, Axios, Supabase JS Auth, React Hook Form, Zod, Lucide React
 - **Backend stack:** Python, FastAPI, Supabase PostgreSQL, Supabase Auth (existing, unmodified)
 - **API base URL:** `http://127.0.0.1:8000/api/v1`
-- **Current completed phase:** Phase 1 completed; Phase 2 code & static/contract verification completed (live Supabase end-to-end QA pending in connected runtime)
-- **Current implementation status:** Phase 2 implemented and verified against backend OpenAPI/Pydantic contracts, Zod boundary tests, `oxlint`, and `vite build`
+- **Current completed phase:** Phase 1 completed; Phase 2 and Phase 3 code & static/contract verification completed (live Supabase end-to-end QA pending in connected runtime)
+- **Current implementation status:** Phase 3 implemented and verified against backend OpenAPI/Pydantic contracts, Zod boundary tests, `oxlint`, and `vite build`
 
 ---
 
@@ -22,7 +22,7 @@
 | 0 | Foundation and API setup | Completed | Existing |
 | 1 | Authentication and application shell | Completed | Existing |
 | 2 | Profile, academic profile, skills and verification | Implemented (live E2E QA pending) | 2026-12-18 |
-| 3 | Dashboard and career path | Not started | |
+| 3 | Dashboard and career path | Implemented (live E2E QA pending) | 2026-12-19 |
 | 4 | ML predictions | Not started | |
 | 5 | Resume studio and AI coach | Not started | |
 | 6 | Assessments and mock interviews | Not started | |
@@ -134,6 +134,72 @@
 
 ---
 
+## Phase 3 Detailed Checklist
+
+- [x] 3.1 Student dashboard and career readiness (code + `GET /analytics/readiness` contract verified; live authenticated render test pending)
+- [x] 3.2 Career roles catalogue and selector (code + `GET /career-path/roles` contract verified; live catalogue load test pending)
+- [x] 3.3 Career path search and algorithm comparison (code + `POST /career-path/search` & `POST /career-path/compare` contracts + Zod schemas verified; live search/compare test pending)
+- [x] 3.4 Placement what-if analysis (code + `POST /analytics/placement-what-if` contract + baseline isolation + Zod boundary validation verified; live simulation test pending)
+- [ ] 3.5 Integration testing and acceptance (static build, lint, Zod schema/nested 422 assertions, OpenAPI & FastAPI `TestClient` 401 checks passed; live authenticated browser E2E against Supabase DB pending)
+
+### Phase 3 Subphase Records
+
+#### 3.1 Student Dashboard & Career Readiness
+- **Features implemented:** Student welcome card (`StudentWelcomeSection`), official backend readiness overview (`ReadinessOverview` consuming `GET /analytics/readiness` without fabricating scores), separate profile setup progress checklist (`ProfileCompletionCard` combining `AuthProvider.profile`, `GET /me/student-profile`, `GET /me/skills`, `GET /university/verify-request/me`), data-driven next actions (`NextActionsSection`), and career preparation module links (`CareerPreparationOverview`) with `/app/student/dashboard` and `/dashboard` integration.
+- **Files created:**
+  - `src/features/dashboard/api/dashboard.api.js`
+  - `src/features/dashboard/hooks/dashboardKeys.js`
+  - `src/features/dashboard/hooks/useDashboard.js`
+  - `src/features/dashboard/components/StudentWelcomeSection.jsx`
+  - `src/features/dashboard/components/ReadinessOverview.jsx`
+  - `src/features/dashboard/components/ProfileCompletionCard.jsx`
+  - `src/features/dashboard/components/NextActionsSection.jsx`
+  - `src/features/dashboard/components/CareerPreparationOverview.jsx`
+  - `src/features/dashboard/components/StudentDashboardView.jsx`
+  - `src/features/dashboard/pages/StudentDashboardPage.jsx`
+- **Files modified:**
+  - `src/features/dashboard/pages/DashboardPage.jsx`
+- **API endpoints integrated:** `GET /analytics/readiness` (plus reused Phase 2 queries `useMyStudentProfileQuery`, `useMySkillsQuery`, `useMyVerificationQuery`).
+- **Response contract verified:** `{ readiness_index, components: { profile_completeness, skills_coverage, mock_interview_avg, ats_match_avg }, counts: { skills, completed_interviews, applications }, next_steps }`.
+- **Role permissions verified:** `student`, `admin` on `GET /analytics/readiness` (`DashboardPage` renders `StudentDashboardView` for `student`; `/app/student/dashboard` guarded by `RequireRole allowedRoles={["student"]}`).
+- **Tests performed:** `oxlint`, `vite build`, FastAPI `TestClient` unauthenticated `GET /api/v1/analytics/readiness` 401 check.
+- **Known issues / remaining work:** Live authenticated browser render with populated/empty student records.
+
+#### 3.2 & 3.3 Career Roles, Path Search & Algorithm Comparison
+- **Features implemented:** Active career role catalogue (`CareerRoleSelector`) with search filter, required skills & goal skill display, and `role.slug` selection; career path search form (`CareerPathSearchForm`) supporting `astar`, `ucs`, `bfs`, `greedy`; step-by-step path progression (`CareerPathResult`) showing `known_skills`, `skill_gap`, ordered `path`, `total_effort_weeks`, and backend `metrics`; side-by-side/responsive algorithm comparison (`AlgorithmComparison`).
+- **Files created:**
+  - `src/features/career-path/api/careerPath.api.js`
+  - `src/features/career-path/hooks/careerPathKeys.js`
+  - `src/features/career-path/hooks/useCareerPath.js`
+  - `src/features/career-path/schemas/careerPath.schema.js`
+  - `src/features/career-path/components/CareerRoleSelector.jsx`
+  - `src/features/career-path/components/CareerPathSearchForm.jsx`
+  - `src/features/career-path/components/CareerPathResult.jsx`
+  - `src/features/career-path/components/AlgorithmComparison.jsx`
+  - `src/features/career-path/pages/CareerPathPage.jsx`
+- **API endpoints integrated:** `GET /career-path/roles`, `POST /career-path/search`, `POST /career-path/compare`
+- **Contracts verified:** `CareerPathSearchRequest` (`role_slug`, `algorithm: "ucs" | "bfs" | "astar" | "greedy"`), `CareerPathCompareRequest` (`role_slug`), and actual `CareerService` response structures (`slug` in roles list, `role_slug` in requests, `status: "found" | "already_qualified" | "no_path"`).
+- **Role permissions verified:** `student`, `admin` on `/app/student/career-path` and all 3 backend endpoints.
+- **Tests performed:** Zod validation for `SUPPORTED_ALGORITHMS`, `careerPathSearchSchema`, `careerPathCompareSchema`, `oxlint`, `vite build`, FastAPI `TestClient` 401 checks.
+- **Known issues / remaining work:** Live authenticated role loading, path search, and algorithm comparison verification.
+
+#### 3.4 Placement What-If Analysis
+- **Features implemented:** Dedicated `WhatIfAnalysisPage` (`/app/analytics/what-if`) with isolated local `baseline` and `simulated` form sections (`WhatIfFieldsGrid`), optional one-time initialization from `useMyStudentProfileQuery` for `student` without mutating cached baseline data or saved profiles, "Reset to baseline" control, and side-by-side comparison (`WhatIfComparisonResult`) displaying `predicted_label`, `positive_probability`, `probability_delta_pct`, `warnings`, `top_factors`, and backend `disclaimer`.
+- **Files created:**
+  - `src/features/career-path/components/WhatIfFieldsGrid.jsx`
+  - `src/features/career-path/components/WhatIfComparisonResult.jsx`
+  - `src/features/career-path/pages/WhatIfAnalysisPage.jsx`
+- **Files modified (routing & shell):**
+  - `src/app/App.jsx`
+  - `src/app/layouts/AppShell.jsx`
+- **API endpoints integrated:** `POST /analytics/placement-what-if`
+- **Contracts verified:** `PlacementWhatIfRequest` (`baseline: PlacementPredictRequest`, `simulated: PlacementPredictRequest`, `extra="forbid"`) verified against `app/api/v1/analytics.py` and OpenAPI.
+- **Role permissions verified:** `student`, `placement_officer`, `admin` on `/app/analytics/what-if` matching `require_roles("student", "placement_officer", "admin")`.
+- **Tests performed:** Zod validation (`placementWhatIfSchema`), nested 422 field error mapping (`simulated.cgpa`), `oxlint`, `vite build`, FastAPI `TestClient` 401 check.
+- **Known issues / remaining work:** Live authenticated simulation comparison and baseline-preservation check in browser.
+
+---
+
 ## API Integration Record
 
 | Feature | Method | Endpoint | Contract verified | Integrated | Tested |
@@ -150,6 +216,16 @@
 | Verification review | GET | `/university/verifications` | Yes | Yes | Static/OpenAPI (live auth pending) |
 | Verification review | POST | `/university/verifications/{student_id}/review` | Yes | Yes | Static/OpenAPI + Zod (live auth pending) |
 
+### Phase 3 Endpoints
+
+| Feature | Method | Endpoint | Contract verified | Integrated | Tested |
+|---|---|---|---|---|---|
+| Career readiness | GET | `/analytics/readiness` | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Career roles | GET | `/career-path/roles` | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Career path search | POST | `/career-path/search` | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Algorithm comparison | POST | `/career-path/compare` | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Placement what-if | POST | `/analytics/placement-what-if` | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+
 ---
 
 ## Architecture Decisions
@@ -159,6 +235,9 @@
 - **Application shell (`src/app/layouts/AppShell.jsx`):** Shared authenticated layout with responsive sidebar navigation, topbar, role badge, and sign-out control, keeping `/dashboard` as the default landing page for Phase 1 compatibility and organizing Phase 2 pages under `/app/*`.
 - **Query key conventions:** Feature-scoped query key factories (`profileKeys`, `skillsKeys`, `verificationKeys`). Updating `/me` invalidates `profileKeys.me()` and syncs `AuthProvider` via `refreshProfile()`.
 - **Form validation conventions:** React Hook Form + Zod with strict numeric preprocessing (blank inputs do not coerce to `0`) matching Pydantic constraints (`extra="forbid"`).
+- **Phase 3 Dashboard & Readiness separation:** `ReadinessOverview` renders only `GET /analytics/readiness` fields; `ProfileCompletionCard` is explicitly labeled "Profile setup progress" so checklist completion is never conflated with the official readiness index.
+- **Career role slug & algorithm mapping:** `GET /career-path/roles` returns `slug` on each role object, which is passed as `role_slug` in `CareerPathSearchRequest` and `CareerPathCompareRequest`. Supported algorithms are strictly `["ucs", "bfs", "astar", "greedy"]`; all graph search runs exclusively on the backend.
+- **What-If baseline isolation & routing:** `WhatIfAnalysisPage` is mounted at `/app/analytics/what-if` (`student`, `placement_officer`, `admin` per backend `require_roles`) separately from `/app/student/career-path` (`student`, `admin`). Simulation state lives in isolated React Hook Form state and never mutates `profileKeys.student()` cache or triggers `PUT /me/student-profile`.
 
 ---
 
@@ -168,4 +247,5 @@
 - **Verification queue student identity fields:** `GET /university/verifications` returns rows from `student_verifications` (`id`, `student_id`, `university_name`, `degree`, `student_id_number`, `batch_year`, `cgpa`, `status`, `remarks`, `reviewed_by`, `created_at`) without joining `profiles` for student name or email. The UI displays only backend-returned fields (`student_id_number`, `student_id`, etc.) without fabricating names.
 - **Backend JWT `ES256` / JWKS resolution fix (user-requested):** `app/core/security.py` previously checked `if settings.SUPABASE_JWT_SECRET:` before `SUPABASE_JWKS_URL`, forcing `HS256` even when Supabase issued `ES256` tokens (causing 401 on `/auth/me` and `/me` after login). Updated `decode_supabase_jwt` (upon explicit user request) to dispatch by JWT header `alg` (`HS256` vs `RS256`/`ES256` via JWKS) and handle `PyJWKClientError`.
 - **Backend `maybe_single()` `NoneType` & CORS middleware order fix (user-requested):** `postgrest 2.28.3` returns `None` instead of `SingleAPIResponse(data=None)` when `.maybe_single().execute()` finds zero rows, causing `AttributeError: 'NoneType' object has no attribute 'data'` (500) on empty `GET /me/student-profile`, `GET /university/verify-request/me`, and other single-row lookups. Added `maybe_data()` in `app/repositories/supabase_client.py` across all `.maybe_single()` call sites, and moved `CORSMiddleware` registration after `@app.middleware("http")` in `app/main.py`.
-- **Live Supabase end-to-end verification pending:** In the sandboxed execution environment, `db_reachable` is `false` (no outbound network to Supabase). All Phase 2 endpoints, schemas, error normalization, build, and lint checks are verified, while live authenticated browser roundtrips should be executed once running locally with Supabase network connectivity.
+- **Backend `placement_what_if` save-history behavior (documented limitation):** In `app/api/v1/analytics.py`, `POST /analytics/placement-what-if` delegates to `ml_service.predict("placement", ...)` twice using `ctx.profile.get("consent_save_history")`. No backend modifications were made; the frontend never mutates `student_profiles` or `profileKeys.student()`.
+- **Live Supabase end-to-end verification pending:** Phase 2 and Phase 3 live authenticated browser E2E checks against Supabase DB remain pending in a live connected browser session; static build, `oxlint`, Zod schema/boundary assertions, OpenAPI verification, and FastAPI `TestClient` 401 checks passed.
