@@ -1,12 +1,18 @@
-
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
 import AuthLayout from "../features/auth/pages/AuthLayout";
 import LoginPage from "../features/auth/pages/LoginPage";
 import RegisterPage from "../features/auth/pages/RegisterPage";
 import ForgotPasswordPage from "../features/auth/pages/ForgotPasswordPage";
 import DashboardPage from "../features/dashboard/pages/DashboardPage";
+import PersonalProfilePage from "../features/profile/pages/PersonalProfilePage";
+import AcademicProfilePage from "../features/profile/pages/AcademicProfilePage";
+import SkillsPage from "../features/skills/pages/SkillsPage";
+import StudentVerificationPage from "../features/verification/pages/StudentVerificationPage";
+import VerificationReviewPage from "../features/verification/pages/VerificationReviewPage";
 import RequireAuth from "./guards/RequireAuth";
+import RequireRole from "./guards/RequireRole";
 import GuestOnly from "./guards/GuestOnly";
+import AppShell from "./layouts/AppShell";
 
 function HomePage() {
   return (
@@ -74,7 +80,37 @@ export default function App() {
         </Route>
 
         <Route element={<RequireAuth />}>
-          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route element={<AppShell />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/app" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/app/profile" element={<PersonalProfilePage />} />
+
+            <Route element={<RequireRole allowedRoles={["student"]} />}>
+              <Route
+                path="/app/profile/academic"
+                element={<AcademicProfilePage />}
+              />
+              <Route path="/app/skills" element={<SkillsPage />} />
+            </Route>
+
+            <Route element={<RequireRole allowedRoles={["student", "admin"]} />}>
+              <Route
+                path="/app/verification"
+                element={<StudentVerificationPage />}
+              />
+            </Route>
+
+            <Route
+              element={
+                <RequireRole allowedRoles={["placement_officer", "admin"]} />
+              }
+            >
+              <Route
+                path="/app/verification/review"
+                element={<VerificationReviewPage />}
+              />
+            </Route>
+          </Route>
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

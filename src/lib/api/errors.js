@@ -13,8 +13,11 @@ const statusMessages = {
 export function normalizeApiError(error) {
   const status = error.response?.status ?? null;
   const payload = error.response?.data;
+  const errorPayload =
+    payload?.error && typeof payload.error === "object" ? payload.error : null;
 
   const message =
+    errorPayload?.message ||
     payload?.message ||
     payload?.detail ||
     (status ? statusMessages[status] : null) ||
@@ -24,12 +27,13 @@ export function normalizeApiError(error) {
 
   return {
     status,
-    code: payload?.code || null,
+    code: errorPayload?.code || payload?.code || null,
     message:
       typeof message === "string"
         ? message
         : "An unexpected error occurred.",
-    details: payload?.details ?? payload?.errors ?? null,
+    details:
+      errorPayload?.details ?? payload?.details ?? payload?.errors ?? null,
   };
 }
 
