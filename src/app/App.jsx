@@ -7,6 +7,10 @@ import DashboardPage from "../features/dashboard/pages/DashboardPage";
 import StudentDashboardPage from "../features/dashboard/pages/StudentDashboardPage";
 import CareerPathPage from "../features/career-path/pages/CareerPathPage";
 import WhatIfAnalysisPage from "../features/career-path/pages/WhatIfAnalysisPage";
+import PlacementPredictionPage from "../features/placement/pages/PlacementPredictionPage";
+import AttritionPredictionPage from "../features/attrition/pages/AttritionPredictionPage";
+import PredictionHistoryPage from "../features/predictions/pages/PredictionHistoryPage";
+import PredictionDetailPage from "../features/predictions/pages/PredictionDetailPage";
 import PersonalProfilePage from "../features/profile/pages/PersonalProfilePage";
 import AcademicProfilePage from "../features/profile/pages/AcademicProfilePage";
 import SkillsPage from "../features/skills/pages/SkillsPage";
@@ -87,6 +91,14 @@ export default function App() {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/app" element={<Navigate to="/dashboard" replace />} />
             <Route path="/app/profile" element={<PersonalProfilePage />} />
+            <Route
+              path="/app/predictions/history"
+              element={<PredictionHistoryPage />}
+            />
+            <Route
+              path="/app/predictions/history/:predictionId"
+              element={<PredictionDetailPage />}
+            />
 
             <Route element={<RequireRole allowedRoles={["student"]} />}>
               <Route
@@ -119,8 +131,19 @@ export default function App() {
               }
             >
               <Route
+                path="/app/placement/predict"
+                element={<PlacementPredictionPage />}
+              />
+              <Route
                 path="/app/analytics/what-if"
                 element={<WhatIfAnalysisPage />}
+              />
+            </Route>
+
+            <Route element={<RequireRole allowedRoles={["hr_demo", "admin"]} />}>
+              <Route
+                path="/app/attrition/demo"
+                element={<AttritionPredictionPage />}
               />
             </Route>
 

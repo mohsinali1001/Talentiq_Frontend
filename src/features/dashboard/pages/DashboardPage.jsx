@@ -5,7 +5,10 @@ import {
   BadgeCheck,
   ClipboardCheck,
   Compass,
+  FlaskConical,
   GraduationCap,
+  History,
+  LineChart,
   SlidersHorizontal,
   User,
 } from "lucide-react";
@@ -38,6 +41,30 @@ const WORKSPACE_ACTIONS = [
       "Compare baseline and simulated student placement profiles safely.",
     icon: SlidersHorizontal,
     roles: ["placement_officer", "admin"],
+  },
+  {
+    to: "/app/placement/predict",
+    title: "Placement Predictor",
+    description:
+      "Generate statistical placement estimates from academic and readiness inputs.",
+    icon: LineChart,
+    roles: ["placement_officer", "admin"],
+  },
+  {
+    to: "/app/attrition/demo",
+    title: "Attrition Model Demo",
+    description:
+      "Explore the educational HR attrition classification demonstration model.",
+    icon: FlaskConical,
+    roles: ["hr_demo", "admin"],
+  },
+  {
+    to: "/app/predictions/history",
+    title: "Prediction History",
+    description:
+      "Filter, inspect, delete, and export your saved prediction records.",
+    icon: History,
+    roles: null,
   },
   {
     to: "/app/verification",

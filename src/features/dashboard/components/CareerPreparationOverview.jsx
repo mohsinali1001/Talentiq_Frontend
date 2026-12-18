@@ -4,6 +4,7 @@ import {
   BadgeCheck,
   Compass,
   GraduationCap,
+  History,
   LineChart,
   SlidersHorizontal,
   User,
@@ -47,6 +48,18 @@ const PREP_LINKS = [
     note: "Placement simulation",
     icon: SlidersHorizontal,
   },
+  {
+    to: "/app/placement/predict",
+    label: "Placement Predictor",
+    note: "ML placement estimate",
+    icon: LineChart,
+  },
+  {
+    to: "/app/predictions/history",
+    label: "Prediction History",
+    note: "Saved runs & CSV export",
+    icon: History,
+  },
 ];
 
 export default function CareerPreparationOverview() {
@@ -82,23 +95,6 @@ export default function CareerPreparationOverview() {
             </Link>
           );
         })}
-
-        <div
-          aria-disabled="true"
-          className="flex items-center gap-3 rounded-lg border border-dashed border-slate-200 bg-slate-50/40 p-3.5 opacity-75"
-        >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-slate-400">
-            <LineChart className="h-4 w-4" aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-slate-700">
-              Placement Predictor
-            </p>
-            <p className="truncate text-xs text-slate-500">
-              Scheduled for Phase 4
-            </p>
-          </div>
-        </div>
       </div>
     </Card>
   );

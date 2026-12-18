@@ -10,8 +10,8 @@
 - **Frontend stack:** React 19, Vite 8, JavaScript, Tailwind CSS v4, React Router v7, TanStack Query v5, Axios, Supabase JS Auth, React Hook Form, Zod, Lucide React
 - **Backend stack:** Python, FastAPI, Supabase PostgreSQL, Supabase Auth (existing, unmodified)
 - **API base URL:** `http://127.0.0.1:8000/api/v1`
-- **Current completed phase:** Phase 1 completed; Phase 2 and Phase 3 code & static/contract verification completed (live Supabase end-to-end QA pending in connected runtime)
-- **Current implementation status:** Phase 3 implemented and verified against backend OpenAPI/Pydantic contracts, Zod boundary tests, `oxlint`, and `vite build`
+- **Current completed phase:** Phase 1 completed; Phases 2, 3, and 4 code & static/contract verification completed (live Supabase end-to-end QA pending in connected runtime)
+- **Current implementation status:** Phase 4 implemented and verified against backend OpenAPI/Pydantic/ML metadata contracts, Zod boundary/cross-field tests, `oxlint`, and `vite build`
 
 ---
 
@@ -23,7 +23,7 @@
 | 1 | Authentication and application shell | Completed | Existing |
 | 2 | Profile, academic profile, skills and verification | Implemented (live E2E QA pending) | 2026-12-18 |
 | 3 | Dashboard and career path | Implemented (live E2E QA pending) | 2026-12-19 |
-| 4 | ML predictions | Not started | |
+| 4 | ML predictions | Implemented (live E2E QA pending) | 2026-12-19 |
 | 5 | Resume studio and AI coach | Not started | |
 | 6 | Assessments and mock interviews | Not started | |
 | 7 | Job board and applications | Not started | |
@@ -200,6 +200,75 @@
 
 ---
 
+## Phase 4 Detailed Checklist
+
+- [x] 4.1 Placement prediction (schema-driven form + `PlacementPredictRequest` validation + warnings/disclaimer verified; live predict test pending)
+- [x] 4.2 Attrition prediction demonstration (`_check_attrition_access` verified + 28-field schema-driven form + 5 cross-field rules + disclaimer verified; live predict test pending)
+- [x] 4.3 Prediction history, filters and pagination (`type`, `from`, `to`, `page`, `page_size` contracts + date-range validation verified; live history test pending)
+- [x] 4.4 Prediction detail, deletion and CSV export (`GET/DELETE /predictions/{id}` + Blob CSV export verified; live detail/delete/download test pending)
+- [x] 4.5 Model metadata, integration and acceptance (`GET /models`, routing, guards, `oxlint`, `vite build`, Zod & `TestClient` 401 checks passed; live authenticated browser E2E pending)
+
+### Phase 4 Subphase Records
+
+#### 4.1 Placement Prediction
+- **Features implemented:** Schema-driven `PlacementPredictionForm` fetched from `GET /placement/schema`, grouped into 3 UI sections, optional one-time prefill from `useMyStudentProfileQuery` for `student`, strict `PlacementPredictRequest` validation (`0–10` CGPA preserved as float), `POST /placement/predict`, persistent disclaimer (`PlacementDisclaimer`), and `PredictionOutcomeCard` displaying `predicted_label`, `positive_probability`, `probabilities`, `top_factors`, `warnings`, `model_version`, and `saved`.
+- **Files created:**
+  - `src/lib/utils/mlSchema.js`
+  - `src/components/shared/SchemaFieldInput.jsx`
+  - `src/components/shared/PredictionOutcomeCard.jsx`
+  - `src/features/placement/api/placement.api.js`
+  - `src/features/placement/hooks/placementKeys.js`
+  - `src/features/placement/hooks/usePlacement.js`
+  - `src/features/placement/schemas/placement.schema.js`
+  - `src/features/placement/components/PlacementDisclaimer.jsx`
+  - `src/features/placement/components/PlacementPredictionForm.jsx`
+  - `src/features/placement/pages/PlacementPredictionPage.jsx`
+- **API endpoints integrated:** `GET /placement/schema`, `POST /placement/predict`
+- **Access verified:** `student`, `placement_officer`, `admin` via `require_roles("student", "placement_officer", "admin")` and `RequireRole`.
+- **Tests performed:** `buildPlacementValidationSchema` boundary tests against `placement_v1.meta.json`, `oxlint`, `vite build`, FastAPI `TestClient` 401 check.
+- **Known issues / remaining work:** Live authenticated prediction run + history persistence test.
+
+#### 4.2 Attrition Prediction Demonstration
+- **Features implemented:** Inspected `_check_attrition_access` in `app/api/v1/attrition.py` (requires authentication via `get_current_profile`; with `ATTRITION_OPEN_TO_ALL=False` in `.env`, restricted to `hr_demo` and `admin`). Built schema-driven `AttritionPredictionForm` from `GET /attrition/schema`, 6 logical sections across 28 fields, all 5 cross-field `superRefine` checks matching `AttritionPredictRequest`, prominent `AttritionDisclaimer`, and `PredictionOutcomeCard` output.
+- **Files created:**
+  - `src/features/attrition/api/attrition.api.js`
+  - `src/features/attrition/hooks/attritionKeys.js`
+  - `src/features/attrition/hooks/useAttrition.js`
+  - `src/features/attrition/schemas/attrition.schema.js`
+  - `src/features/attrition/components/AttritionDisclaimer.jsx`
+  - `src/features/attrition/components/AttritionPredictionForm.jsx`
+  - `src/features/attrition/pages/AttritionPredictionPage.jsx`
+- **API endpoints integrated:** `GET /attrition/schema`, `POST /attrition/predict`
+- **Access verified:** `hr_demo`, `admin` (when `ATTRITION_OPEN_TO_ALL=False`) via `_check_attrition_access` and `RequireRole`.
+- **Tests performed:** `buildAttritionValidationSchema` against all 28 fields & 5 cross-field rules using `attrition_v1.meta.json`, `oxlint`, `vite build`, FastAPI `TestClient` 401 check.
+- **Known issues / remaining work:** Live authenticated attrition demonstration test.
+
+#### 4.3, 4.4 & 4.5 Prediction History, Detail, Delete, CSV Export & Model Metadata
+- **Features implemented:** Paginated & filterable prediction history (`PredictionHistoryPage`, `PredictionHistoryFilters`, `PredictionHistoryTable`) sending exact query params (`type`, `from`, `to`, `page`, `page_size`) and reading `meta.{page, page_size, total}`; detail view (`PredictionDetailPage`, `PredictionDetailView`) showing probabilities, factors, warnings, and `input_snapshot`; delete confirmation (`PredictionDeleteDialog`) invalidating `predictionsKeys.all` & removing `detail`; CSV download via `downloadApiFile("/predictions/export", "talentiq_predictions.csv")`; active model registry panel (`ModelMetadataCard` via `GET /models`).
+- **Files created:**
+  - `src/features/predictions/api/predictions.api.js`
+  - `src/features/predictions/hooks/predictionsKeys.js`
+  - `src/features/predictions/hooks/usePredictions.js`
+  - `src/features/predictions/schemas/predictions.schema.js`
+  - `src/features/predictions/components/PredictionHistoryFilters.jsx`
+  - `src/features/predictions/components/PredictionHistoryTable.jsx`
+  - `src/features/predictions/components/PredictionDeleteDialog.jsx`
+  - `src/features/predictions/components/PredictionExportButton.jsx`
+  - `src/features/predictions/components/PredictionDetailView.jsx`
+  - `src/features/predictions/components/ModelMetadataCard.jsx`
+  - `src/features/predictions/pages/PredictionHistoryPage.jsx`
+  - `src/features/predictions/pages/PredictionDetailPage.jsx`
+- **Files modified (routing & dashboard links):**
+  - `src/app/App.jsx`
+  - `src/app/layouts/AppShell.jsx`
+  - `src/features/dashboard/components/CareerPreparationOverview.jsx`
+  - `src/features/dashboard/pages/DashboardPage.jsx`
+- **API endpoints integrated:** `GET /predictions`, `GET /predictions/{prediction_id}`, `DELETE /predictions/{prediction_id}`, `GET /predictions/export`, `GET /models`
+- **Tests performed:** `predictionHistoryFilterSchema` date-order validation, `oxlint`, `vite build`, FastAPI `TestClient` 401 checks.
+- **Known issues / remaining work:** Live authenticated history filtering, detail, delete, CSV Blob download, and model registry rendering.
+
+---
+
 ## API Integration Record
 
 | Feature | Method | Endpoint | Contract verified | Integrated | Tested |
@@ -226,6 +295,20 @@
 | Algorithm comparison | POST | `/career-path/compare` | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
 | Placement what-if | POST | `/analytics/placement-what-if` | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
 
+### Phase 4 Endpoints
+
+| Feature | Method | Endpoint | Contract verified | Integrated | Tested |
+|---|---|---|---|---|---|
+| Placement schema | GET | `/placement/schema` | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Placement predict | POST | `/placement/predict` | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Attrition schema | GET | `/attrition/schema` | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Attrition predict | POST | `/attrition/predict` | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Prediction history | GET | `/predictions` (`type`, `from`, `to`, `page`, `page_size`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Prediction detail | GET | `/predictions/{prediction_id}` | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Delete prediction | DELETE | `/predictions/{prediction_id}` | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Export CSV | GET | `/predictions/export` | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Model registry | GET | `/models` | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+
 ---
 
 ## Architecture Decisions
@@ -238,6 +321,9 @@
 - **Phase 3 Dashboard & Readiness separation:** `ReadinessOverview` renders only `GET /analytics/readiness` fields; `ProfileCompletionCard` is explicitly labeled "Profile setup progress" so checklist completion is never conflated with the official readiness index.
 - **Career role slug & algorithm mapping:** `GET /career-path/roles` returns `slug` on each role object, which is passed as `role_slug` in `CareerPathSearchRequest` and `CareerPathCompareRequest`. Supported algorithms are strictly `["ucs", "bfs", "astar", "greedy"]`; all graph search runs exclusively on the backend.
 - **What-If baseline isolation & routing:** `WhatIfAnalysisPage` is mounted at `/app/analytics/what-if` (`student`, `placement_officer`, `admin` per backend `require_roles`) separately from `/app/student/career-path` (`student`, `admin`). Simulation state lives in isolated React Hook Form state and never mutates `profileKeys.student()` cache or triggers `PUT /me/student-profile`.
+- **Phase 4 dynamic schema-to-form & Zod strategy:** `buildSchemaValidation` in `src/lib/utils/mlSchema.js` consumes `fields` from `GET /placement/schema` and `GET /attrition/schema` and merges them with authoritative Pydantic boundaries (`PLACEMENT_CONSTRAINTS`, `ATTRITION_CONSTRAINTS`, plus `AttritionPredictRequest`'s 5 cross-field `superRefine` checks).
+- **Attrition access control (`_check_attrition_access`):** Inspected `app/api/v1/attrition.py` — authentication is always required; with `ATTRITION_OPEN_TO_ALL=False`, access is restricted to `hr_demo` and `admin`. Frontend navigation and `RequireRole` restrict `/app/attrition/demo` to `["hr_demo", "admin"]`.
+- **Prediction history, deletion & Blob CSV export:** `getPredictions` sends exact FastAPI query names (`type`, `from`, `to`, `page`, `page_size`) and preserves `response.meta` alongside `response.data`. Deletion requires `ConfirmDialog` and invalidates `predictionsKeys.all` + removes the detail cache. CSV export calls `downloadApiFile("/predictions/export", "talentiq_predictions.csv")` with `responseType: "blob"`.
 
 ---
 
@@ -248,4 +334,4 @@
 - **Backend JWT `ES256` / JWKS resolution fix (user-requested):** `app/core/security.py` previously checked `if settings.SUPABASE_JWT_SECRET:` before `SUPABASE_JWKS_URL`, forcing `HS256` even when Supabase issued `ES256` tokens (causing 401 on `/auth/me` and `/me` after login). Updated `decode_supabase_jwt` (upon explicit user request) to dispatch by JWT header `alg` (`HS256` vs `RS256`/`ES256` via JWKS) and handle `PyJWKClientError`.
 - **Backend `maybe_single()` `NoneType` & CORS middleware order fix (user-requested):** `postgrest 2.28.3` returns `None` instead of `SingleAPIResponse(data=None)` when `.maybe_single().execute()` finds zero rows, causing `AttributeError: 'NoneType' object has no attribute 'data'` (500) on empty `GET /me/student-profile`, `GET /university/verify-request/me`, and other single-row lookups. Added `maybe_data()` in `app/repositories/supabase_client.py` across all `.maybe_single()` call sites, and moved `CORSMiddleware` registration after `@app.middleware("http")` in `app/main.py`.
 - **Backend `placement_what_if` save-history behavior (documented limitation):** In `app/api/v1/analytics.py`, `POST /analytics/placement-what-if` delegates to `ml_service.predict("placement", ...)` twice using `ctx.profile.get("consent_save_history")`. No backend modifications were made; the frontend never mutates `student_profiles` or `profileKeys.student()`.
-- **Live Supabase end-to-end verification pending:** Phase 2 and Phase 3 live authenticated browser E2E checks against Supabase DB remain pending in a live connected browser session; static build, `oxlint`, Zod schema/boundary assertions, OpenAPI verification, and FastAPI `TestClient` 401 checks passed.
+- **Live Supabase end-to-end verification pending:** Phase 2, Phase 3, and Phase 4 live authenticated browser E2E checks against Supabase DB remain pending in a live connected browser session; static build, `oxlint`, Zod schema/cross-field assertions, OpenAPI verification, and FastAPI `TestClient` 401 checks passed.
