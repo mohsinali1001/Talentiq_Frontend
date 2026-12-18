@@ -2,11 +2,18 @@ import { Link } from "react-router-dom";
 import {
   Award,
   BadgeCheck,
+  BarChart3,
+  BookOpen,
+  Bot,
   Compass,
+  FileText,
   GraduationCap,
   History,
   LineChart,
+  Mic,
+  ShieldCheck,
   SlidersHorizontal,
+  Sparkles,
   User,
 } from "lucide-react";
 import Card from "../../../components/ui/Card";
@@ -59,6 +66,48 @@ const PREP_LINKS = [
     label: "Prediction History",
     note: "Saved runs & CSV export",
     icon: History,
+  },
+  {
+    to: "/app/resume",
+    label: "Resume Studio",
+    note: "PDF & text resume parsing",
+    icon: FileText,
+  },
+  {
+    to: "/app/resume/ats-score",
+    label: "ATS Scorer",
+    note: "Resume-to-job matching",
+    icon: BarChart3,
+  },
+  {
+    to: "/app/resume/bullet-improver",
+    label: "Bullet Improver",
+    note: "AI bullet rewrites",
+    icon: Sparkles,
+  },
+  {
+    to: "/app/coach",
+    label: "AI Career Coach",
+    note: "Session career guidance",
+    icon: Bot,
+  },
+  {
+    to: "/app/student/assessments",
+    label: "Skill Assessments",
+    note: "Topic quizzes & results",
+    icon: BookOpen,
+  },
+  {
+    to: "/app/student/badges",
+    label: "Verified Badges",
+    note: "Passed assessment credentials",
+    icon: ShieldCheck,
+  },
+  {
+    to: "/app/student/interviews",
+    label: "Mock Interviews",
+    note: "Role practice & feedback",
+    icon: Mic,
   },
 ];
 

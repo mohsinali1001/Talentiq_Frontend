@@ -10,8 +10,8 @@
 - **Frontend stack:** React 19, Vite 8, JavaScript, Tailwind CSS v4, React Router v7, TanStack Query v5, Axios, Supabase JS Auth, React Hook Form, Zod, Lucide React
 - **Backend stack:** Python, FastAPI, Supabase PostgreSQL, Supabase Auth (existing, unmodified)
 - **API base URL:** `http://127.0.0.1:8000/api/v1`
-- **Current completed phase:** Phase 1 completed; Phases 2, 3, and 4 code & static/contract verification completed (live Supabase end-to-end QA pending in connected runtime)
-- **Current implementation status:** Phase 4 implemented and verified against backend OpenAPI/Pydantic/ML metadata contracts, Zod boundary/cross-field tests, `oxlint`, and `vite build`
+- **Current completed phase:** Phase 1 completed; Phases 2, 3, 4, 5, and 6 code & static/contract verification completed (live Supabase end-to-end QA pending in connected runtime)
+- **Current implementation status:** Phase 6 implemented and verified against backend OpenAPI/Pydantic contracts, Zod validation & payload boundary tests, `oxlint`, FastAPI `TestClient` checks, and `vite build`
 
 ---
 
@@ -24,8 +24,8 @@
 | 2 | Profile, academic profile, skills and verification | Implemented (live E2E QA pending) | 2026-12-18 |
 | 3 | Dashboard and career path | Implemented (live E2E QA pending) | 2026-12-19 |
 | 4 | ML predictions | Implemented (live E2E QA pending) | 2026-12-19 |
-| 5 | Resume studio and AI coach | Not started | |
-| 6 | Assessments and mock interviews | Not started | |
+| 5 | Resume studio and AI coach | Implemented (live E2E QA pending) | 2026-12-19 |
+| 6 | Assessments and mock interviews | Implemented (live E2E QA pending) | 2026-12-19 |
 | 7 | Job board and applications | Not started | |
 | 8 | Recruiter workspace and ATS | Not started | |
 | 9 | Talent directory, scheduler and messaging | Not started | |
@@ -269,6 +269,100 @@
 
 ---
 
+## Phase 5 Detailed Checklist
+
+- [x] 5.1 PDF resume upload and parsing (`POST /resume/parse` multipart `file` + 10 MB PDF check + separate parsed/extracted views verified; live PDF parse test pending)
+- [x] 5.2 Raw resume text parsing (`POST /resume/parse-text` + `ResumeTextParseRequest` 30..100,000 char validation verified; live text parse test pending)
+- [x] 5.3 ATS resume scoring (`POST /resume/ats-score` + `ATSScoreRequest` + actual response rendering + disclaimer verified; live ATS scoring test pending)
+- [x] 5.4 AI resume bullet improvement (`POST /coach/improve-bullet` + `BulletImproveRequest` + side-by-side & copy-only controls verified; live bullet test pending)
+- [x] 5.5 AI career coach chat and integration QA (`POST /coach/chat` + `CoachChatRequest` + session-only conversation state + `oxlint`, `vite build`, Zod & `TestClient` 401 checks passed; live coach test pending)
+
+### Phase 5 Subphase Records
+
+#### 5.1 & 5.2 Resume Studio (PDF Upload & Raw Text Parsing)
+- **Features implemented:** Mode switcher (`Upload PDF` vs `Paste Resume Text`) preserving inputs across switches, drag-and-drop PDF selector (`ResumeUpload`) enforcing `.pdf` and 10 MB (`MAX_RESUME_BYTES`) limit with multipart `FormData` field `file`, raw text parser (`ResumeTextInput`) enforcing `30..100,000` chars, structured `ParsedResumeView` (contact info, `skills`, `sections`), separate `ExtractedResumeText` with clipboard copy and explicit "Use in ATS Scorer" transfer via React Router `location.state`.
+- **Files created:**
+  - `src/features/resume/api/resume.api.js`
+  - `src/features/resume/hooks/resumeKeys.js`
+  - `src/features/resume/hooks/useResume.js`
+  - `src/features/resume/schemas/resume.schema.js`
+  - `src/features/resume/components/ResumeUpload.jsx`
+  - `src/features/resume/components/ResumeTextInput.jsx`
+  - `src/features/resume/components/ParsedResumeView.jsx`
+  - `src/features/resume/components/ExtractedResumeText.jsx`
+  - `src/features/resume/pages/ResumeStudioPage.jsx`
+- **API endpoints integrated:** `POST /resume/parse`, `POST /resume/parse-text`
+- **Contracts verified:** `POST /resume/parse` returns `{ parsed, extracted_text }`; `POST /resume/parse-text` (`ResumeTextParseRequest`: `resume_text` 30..100,000) returns `parsed` object directly.
+- **Tests performed:** `validatePdfFile`, `resumeTextParseSchema`, `oxlint`, `vite build`, FastAPI `TestClient` 401 checks.
+- **Known issues / remaining work:** Live authenticated PDF upload & text parsing against running backend.
+
+#### 5.3 ATS Resume Scoring
+- **Features implemented:** `ATSScorePage` (`/app/resume/ats-score`) and `ATSScoreForm` matching `ATSScoreRequest` (`resume_text`, `job_title`, `job_description`, `required_skills` array), optional explicit transfer from Resume Studio, `ATSScoreResult` rendering backend-returned `overall_score`, `tier`, `breakdown`, `matched_skills`, `missing_skills`, `strengths`, `weaknesses`, and `recommendations` without invented thresholds, plus persistent ATS disclaimer.
+- **Files created:**
+  - `src/features/resume/components/ATSScoreForm.jsx`
+  - `src/features/resume/components/ATSScoreResult.jsx`
+  - `src/features/resume/pages/ATSScorePage.jsx`
+- **API endpoint integrated:** `POST /resume/ats-score`
+- **Contracts verified:** `ATSScoreRequest` (`additionalProperties: false`, `resume_text` 30..100,000, `job_title` 2..150, `job_description` 20..30,000, `required_skills: list[str]`) and `score_resume_against_job` response shape.
+- **Tests performed:** `atsScoreFormSchema`, `parseSkillsInput`, `oxlint`, `vite build`, FastAPI `TestClient` 401 check.
+- **Known issues / remaining work:** Live authenticated ATS scoring roundtrip.
+
+#### 5.4 & 5.5 AI Bullet Improver & AI Career Coach Chat
+- **Features implemented:** `BulletImproverPage` (`/app/resume/bullet-improver`) and `ResumeBulletImprover` matching `BulletImproveRequest` (`bullet` 10..500, `target_role` 2..120), side-by-side original vs `improved_options`, copy controls, and explicit local editable draft scratchpad. `CoachChatPage` (`/app/coach`), `CoachMessageList`, `CoachMessage`, and `CoachComposer` matching `CoachChatRequest` (`message` 2..2,000, optional `job_id` exposed only for `recruiter`, `placement_officer`, `hr_demo`, `admin`), rendering `{ reply, role }` in session-only React state with retry support and AI limitation notice.
+- **Files created:**
+  - `src/features/coach/api/coach.api.js`
+  - `src/features/coach/hooks/coachKeys.js`
+  - `src/features/coach/hooks/useCoach.js`
+  - `src/features/coach/schemas/coach.schema.js`
+  - `src/features/coach/components/ResumeBulletImprover.jsx`
+  - `src/features/coach/pages/BulletImproverPage.jsx`
+  - `src/features/coach/components/CoachMessage.jsx`
+  - `src/features/coach/components/CoachMessageList.jsx`
+  - `src/features/coach/components/CoachComposer.jsx`
+  - `src/features/coach/pages/CoachChatPage.jsx`
+- **Files modified (routing & navigation):**
+  - `src/app/App.jsx`
+  - `src/app/layouts/AppShell.jsx`
+  - `src/features/dashboard/components/CareerPreparationOverview.jsx`
+  - `src/features/dashboard/pages/DashboardPage.jsx`
+- **API endpoints integrated:** `POST /coach/improve-bullet`, `POST /coach/chat`
+- **Tests performed:** `bulletImproveSchema`, `coachChatSchema`, `oxlint`, `vite build`, FastAPI `TestClient` 401 checks.
+- **Known issues / remaining work:** Live authenticated bullet improvement and coach chat verification.
+
+---
+
+## Phase 6 — Skill Assessments, Verified Badges & Mock Interviews
+
+- **Status:** Implemented (live authenticated Supabase E2E QA pending in connected browser)
+- **Verified Backend Contract Record (OpenAPI + source inspection):**
+  - `GET /assessments/topics` (public, no auth): returns `[{ topic, question_count }]` (`python`, `fastapi`, `sql`, `machine-learning`; 3 questions each; no `description` field).
+  - `POST /assessments/start` (`student`, `admin`; `StartQuizRequest`, `extra="forbid"`): `topic` (`2..60` chars); returns `{ topic, questions: [{ id, question, options }] }` (stateless — no server-side quiz session ID or resume endpoint).
+  - `POST /assessments/submit` (`student`, `admin`; `SubmitQuizRequest`, `extra="forbid"`): `topic` (`2..60`), `answers: dict[int, int]` (`minProperties: 1`); returns `{ id?, user_id, topic, score_pct, correct_count, total_questions, passed, created_at? }` (`passed = score_pct >= 66.7`; no per-question explanations returned).
+  - `GET /assessments/my-badges` (`student`, `admin`): returns `{ badges: string[], attempts: [...] }`.
+  - `POST /interviews/start` (`student`, `admin`; `201`, `StartInterviewRequest`, `extra="forbid"`): `target_role` (`2..120`), `skills` (`string[]`), `num_questions` (`3..12`, default `6`), `difficulty` (`easy|medium|hard|mixed`, default `mixed`); returns `interview_sessions` record with `id`, `target_role`, `questions`, `status: "in_progress"`, `overall_score`, `rating`, `created_at`.
+  - `POST /interviews/{session_id}/answer` (`student`, `admin`; `SubmitAnswerRequest`, `extra="forbid"`): `question_id` (`int >= 1`), `answer_text` (`1..10000`); returns `{ question_id, score, feedback, strengths, improvements, matched_keywords }` and marks session `"completed"` when all questions are answered.
+  - `GET /interviews/history/me` (`student`, `admin`): returns user's `interview_sessions` array ordered newest first.
+  - `GET /interviews/{session_id}` (`student`, `admin`): returns `{ session, answers }` (404 if missing or unowned).
+- **Subphases:**
+  - [x] `6.1` Public & authenticated assessment topics catalogue (`PublicLayout`, `AssessmentTopicsPage`, `AssessmentTopicCard`, `AssessmentTopicList`)
+  - [x] `6.2` Start quiz mutation & validation (`startQuizSchema`, `useStartQuizMutation`, duplicate-submit protection)
+  - [x] `6.3` Question-by-question quiz flow & graceful refresh fallback (`QuizSessionPage`, `QuizProgress`, `QuizQuestion`)
+  - [x] `6.4` Submit quiz & verified result rendering (`submitQuizSchema`, `useSubmitQuizMutation`, `QuizResult`, query invalidations)
+  - [x] `6.5` Verified badges & attempt history (`BadgesPage`, `VerifiedBadgeCard`, `useMyBadgesQuery`)
+  - [x] `6.6` Mock interview setup & start (`InterviewPage`, `InterviewSetupForm`, `startInterviewFormSchema`, `toStartInterviewPayload`)
+  - [x] `6.7` One-question-at-a-time mock interview session & evaluation (`InterviewSessionPage`, `InterviewQuestion`, `InterviewAnswerForm`, `InterviewFeedback`)
+  - [x] `6.8` Mock interview history & full session detail view (`InterviewHistoryPage`, `InterviewHistoryList`, `InterviewDetailView`)
+- **Verification completed:**
+  - Contract check against backend `assessments.py`, `interviews.py`, `schemas/interview.py`, `interview_service.py`, and OpenAPI schemas.
+  - `npx oxlint .` passed with 0 errors and 0 Phase 6 warnings.
+  - `npm run build` (`vite build`) passed cleanly.
+  - Node Zod validation & boundary assertions passed (`startQuizSchema`, `submitQuizSchema`, `startInterviewFormSchema`, `toStartInterviewPayload`, `submitAnswerFormSchema`, `submitAnswerPayloadSchema`).
+  - Static safety grep confirmed zero `.from(`, `localStorage`, `sessionStorage`, or `dangerouslySetInnerHTML` usage across Phase 6 files.
+  - FastAPI `TestClient` verified `GET /api/v1/assessments/topics` returns `200` (4 topics) and all 7 protected Phase 6 endpoints return `401` unauthenticated.
+- **Known issues / remaining work:** Live authenticated quiz submission, badge issuance, and mock interview answer persistence verification against connected Supabase runtime.
+
+---
+
 ## API Integration Record
 
 | Feature | Method | Endpoint | Contract verified | Integrated | Tested |
@@ -309,6 +403,24 @@
 | Export CSV | GET | `/predictions/export` | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
 | Model registry | GET | `/models` | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
 
+### Phase 5 Endpoints
+
+| Feature | Method | Endpoint | Request contract verified | Response verified | Integrated | Tested |
+|---|---|---|---|---|---|---|
+| Parse PDF resume | POST | `/resume/parse` | Yes (multipart `file`) | Yes | Yes | Static/OpenAPI + file validation + 401 TestClient (live auth pending) |
+| Parse raw text | POST | `/resume/parse-text` | Yes (`ResumeTextParseRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| ATS resume score | POST | `/resume/ats-score` | Yes (`ATSScoreRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Improve resume bullet | POST | `/coach/improve-bullet` | Yes (`BulletImproveRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| AI career coach chat | POST | `/coach/chat` | Yes (`CoachChatRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| List assessment topics | GET | `/assessments/topics` | No (public) | Yes | Yes | Static/OpenAPI + 200 TestClient |
+| Start skill assessment quiz | POST | `/assessments/start` | Yes (`StartQuizRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Submit skill assessment quiz | POST | `/assessments/submit` | Yes (`SubmitQuizRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| List my verified badges | GET | `/assessments/my-badges` | Yes | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Start mock interview session | POST | `/interviews/start` | Yes (`StartInterviewRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Submit mock interview answer | POST | `/interviews/{session_id}/answer` | Yes (`SubmitAnswerRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| List mock interview history | GET | `/interviews/history/me` | Yes | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Get mock interview detail | GET | `/interviews/{session_id}` | Yes | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+
 ---
 
 ## Architecture Decisions
@@ -324,6 +436,11 @@
 - **Phase 4 dynamic schema-to-form & Zod strategy:** `buildSchemaValidation` in `src/lib/utils/mlSchema.js` consumes `fields` from `GET /placement/schema` and `GET /attrition/schema` and merges them with authoritative Pydantic boundaries (`PLACEMENT_CONSTRAINTS`, `ATTRITION_CONSTRAINTS`, plus `AttritionPredictRequest`'s 5 cross-field `superRefine` checks).
 - **Attrition access control (`_check_attrition_access`):** Inspected `app/api/v1/attrition.py` — authentication is always required; with `ATTRITION_OPEN_TO_ALL=False`, access is restricted to `hr_demo` and `admin`. Frontend navigation and `RequireRole` restrict `/app/attrition/demo` to `["hr_demo", "admin"]`.
 - **Prediction history, deletion & Blob CSV export:** `getPredictions` sends exact FastAPI query names (`type`, `from`, `to`, `page`, `page_size`) and preserves `response.meta` alongside `response.data`. Deletion requires `ConfirmDialog` and invalidates `predictionsKeys.all` + removes the detail cache. CSV export calls `downloadApiFile("/predictions/export", "talentiq_predictions.csv")` with `responseType: "blob"`.
+- **Phase 5 Resume parsing & ATS transfer:** `parseResumePdf` sends `FormData` with field `file` without setting a manual boundary. PDF vs text responses are normalized in `ResumeStudioPage` (`{ parsed, extractedText }`). Transferring extracted text to `/app/resume/ats-score` passes `location.state.resumeText` only on explicit user click and never auto-submits or persists to `localStorage`.
+- **Phase 5 Bullet improver & Coach chat:** `BulletImproveRequest` requires both `bullet` (10..500) and `target_role` (2..120). `CoachChatRequest` (`message`, optional `job_id`) stores history in `coach_messages` on the backend, but no read/history endpoint exists; therefore `CoachChatPage` holds turns in React session state only and never fabricates persistence.
+- **Phase 5 Privacy:** No resume text, PDF content, or coach messages are logged, placed in URLs, cached in `localStorage`/`sessionStorage`, or rendered with `dangerouslySetInnerHTML`.
+- **Phase 6 Assessments statelessness & refresh handling:** `POST /assessments/start` is stateless (returns `{ topic, questions }` without creating a DB session). `/app/student/assessments/:sessionId` uses the URL-encoded topic slug, receives `{ topic, questions }` via router state, and on direct reload without router state offers a clean "Start Assessment" fallback instead of caching answers or questions in `localStorage`.
+- **Phase 6 Mock interview lifecycle & keyword hygiene:** `InterviewQuestion` omits backend-supplied `expected_keywords` during active answering so hints are not leaked prematurely; `InterviewSessionPage` pauses on returned `InterviewFeedback` before advancing to the next unanswered question and delegates completed or refreshed finished sessions to `InterviewDetailView`.
 
 ---
 
@@ -334,4 +451,7 @@
 - **Backend JWT `ES256` / JWKS resolution fix (user-requested):** `app/core/security.py` previously checked `if settings.SUPABASE_JWT_SECRET:` before `SUPABASE_JWKS_URL`, forcing `HS256` even when Supabase issued `ES256` tokens (causing 401 on `/auth/me` and `/me` after login). Updated `decode_supabase_jwt` (upon explicit user request) to dispatch by JWT header `alg` (`HS256` vs `RS256`/`ES256` via JWKS) and handle `PyJWKClientError`.
 - **Backend `maybe_single()` `NoneType` & CORS middleware order fix (user-requested):** `postgrest 2.28.3` returns `None` instead of `SingleAPIResponse(data=None)` when `.maybe_single().execute()` finds zero rows, causing `AttributeError: 'NoneType' object has no attribute 'data'` (500) on empty `GET /me/student-profile`, `GET /university/verify-request/me`, and other single-row lookups. Added `maybe_data()` in `app/repositories/supabase_client.py` across all `.maybe_single()` call sites, and moved `CORSMiddleware` registration after `@app.middleware("http")` in `app/main.py`.
 - **Backend `placement_what_if` save-history behavior (documented limitation):** In `app/api/v1/analytics.py`, `POST /analytics/placement-what-if` delegates to `ml_service.predict("placement", ...)` twice using `ctx.profile.get("consent_save_history")`. No backend modifications were made; the frontend never mutates `student_profiles` or `profileKeys.student()`.
-- **Live Supabase end-to-end verification pending:** Phase 2, Phase 3, and Phase 4 live authenticated browser E2E checks against Supabase DB remain pending in a live connected browser session; static build, `oxlint`, Zod schema/cross-field assertions, OpenAPI verification, and FastAPI `TestClient` 401 checks passed.
+- **Coach chat history read endpoint:** Backend inserts turns into `coach_messages` inside `POST /coach/chat`, but exposes no endpoint to fetch prior coach conversations. `CoachChatPage` explicitly labels conversations as session-only.
+- **Backend `difficulty` parameter in `POST /interviews/start`:** `StartInterviewRequest` validates `difficulty` (`easy | medium | hard | mixed`), so the frontend form exposes and submits it faithfully, though backend `interview_service.start_session` currently does not filter `QUESTION_BANK` by `difficulty`. Documented as observed backend behavior with no backend modification.
+- **Assessment quiz resume & explanations:** `POST /assessments/start` returns no server session ID and `POST /assessments/submit` returns aggregate score/pass status without per-question explanations; the UI handles refresh cleanly via topic restart and renders only backend-returned result fields.
+- **Live Supabase end-to-end verification pending:** Phase 2, Phase 3, Phase 4, Phase 5, and Phase 6 live authenticated browser E2E checks against Supabase DB remain pending in a live connected browser session; static build, `oxlint`, Zod schema/boundary assertions, OpenAPI verification, and FastAPI `TestClient` checks passed.

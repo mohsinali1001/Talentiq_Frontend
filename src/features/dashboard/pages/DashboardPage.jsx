@@ -3,12 +3,17 @@ import {
   ArrowRight,
   Award,
   BadgeCheck,
+  BookOpen,
+  Bot,
   ClipboardCheck,
   Compass,
+  FileText,
   FlaskConical,
   GraduationCap,
   History,
   LineChart,
+  Mic,
+  ShieldCheck,
   SlidersHorizontal,
   User,
 } from "lucide-react";
@@ -65,6 +70,46 @@ const WORKSPACE_ACTIONS = [
       "Filter, inspect, delete, and export your saved prediction records.",
     icon: History,
     roles: null,
+  },
+  {
+    to: "/app/resume",
+    title: "Resume Studio",
+    description:
+      "Parse PDF or raw resume text, run ATS scoring, and refine resume bullets.",
+    icon: FileText,
+    roles: null,
+  },
+  {
+    to: "/app/coach",
+    title: "AI Career Coach",
+    description:
+      "Ask for guidance on skill gaps, resume ATS alignment, and career preparation.",
+    icon: Bot,
+    roles: null,
+  },
+  {
+    to: "/app/student/assessments",
+    title: "Skill Assessments",
+    description:
+      "Take topic quizzes returned by the assessment catalogue and review scores.",
+    icon: BookOpen,
+    roles: ["admin"],
+  },
+  {
+    to: "/app/student/badges",
+    title: "Verified Badges",
+    description:
+      "Inspect earned skill badges and recorded assessment attempt history.",
+    icon: ShieldCheck,
+    roles: ["admin"],
+  },
+  {
+    to: "/app/student/interviews",
+    title: "Mock Interviews",
+    description:
+      "Configure role-based mock interviews, submit answers, and review feedback.",
+    icon: Mic,
+    roles: ["admin"],
   },
   {
     to: "/app/verification",

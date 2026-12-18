@@ -11,6 +11,16 @@ import PlacementPredictionPage from "../features/placement/pages/PlacementPredic
 import AttritionPredictionPage from "../features/attrition/pages/AttritionPredictionPage";
 import PredictionHistoryPage from "../features/predictions/pages/PredictionHistoryPage";
 import PredictionDetailPage from "../features/predictions/pages/PredictionDetailPage";
+import ResumeStudioPage from "../features/resume/pages/ResumeStudioPage";
+import ATSScorePage from "../features/resume/pages/ATSScorePage";
+import BulletImproverPage from "../features/coach/pages/BulletImproverPage";
+import CoachChatPage from "../features/coach/pages/CoachChatPage";
+import AssessmentTopicsPage from "../features/assessments/pages/AssessmentTopicsPage";
+import QuizSessionPage from "../features/assessments/pages/QuizSessionPage";
+import BadgesPage from "../features/assessments/pages/BadgesPage";
+import InterviewPage from "../features/interviews/pages/InterviewPage";
+import InterviewSessionPage from "../features/interviews/pages/InterviewSessionPage";
+import InterviewHistoryPage from "../features/interviews/pages/InterviewHistoryPage";
 import PersonalProfilePage from "../features/profile/pages/PersonalProfilePage";
 import AcademicProfilePage from "../features/profile/pages/AcademicProfilePage";
 import SkillsPage from "../features/skills/pages/SkillsPage";
@@ -20,6 +30,7 @@ import RequireAuth from "./guards/RequireAuth";
 import RequireRole from "./guards/RequireRole";
 import GuestOnly from "./guards/GuestOnly";
 import AppShell from "./layouts/AppShell";
+import PublicLayout from "./layouts/PublicLayout";
 
 function HomePage() {
   return (
@@ -54,6 +65,13 @@ function HomePage() {
           >
             Create account
           </Link>
+
+          <Link
+            to="/assessments/topics"
+            className="rounded-lg border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Skill assessments
+          </Link>
         </div>
       </div>
     </main>
@@ -78,6 +96,13 @@ export default function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
 
+        <Route element={<PublicLayout />}>
+          <Route
+            path="/assessments/topics"
+            element={<AssessmentTopicsPage />}
+          />
+        </Route>
+
         <Route element={<GuestOnly />}>
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<LoginPage />} />
@@ -99,6 +124,13 @@ export default function App() {
               path="/app/predictions/history/:predictionId"
               element={<PredictionDetailPage />}
             />
+            <Route path="/app/resume" element={<ResumeStudioPage />} />
+            <Route path="/app/resume/ats-score" element={<ATSScorePage />} />
+            <Route
+              path="/app/resume/bullet-improver"
+              element={<BulletImproverPage />}
+            />
+            <Route path="/app/coach" element={<CoachChatPage />} />
 
             <Route element={<RequireRole allowedRoles={["student"]} />}>
               <Route
@@ -116,6 +148,27 @@ export default function App() {
               <Route
                 path="/app/student/career-path"
                 element={<CareerPathPage />}
+              />
+              <Route
+                path="/app/student/assessments"
+                element={<AssessmentTopicsPage />}
+              />
+              <Route
+                path="/app/student/assessments/:sessionId"
+                element={<QuizSessionPage />}
+              />
+              <Route path="/app/student/badges" element={<BadgesPage />} />
+              <Route
+                path="/app/student/interviews"
+                element={<InterviewPage />}
+              />
+              <Route
+                path="/app/student/interviews/history"
+                element={<InterviewHistoryPage />}
+              />
+              <Route
+                path="/app/student/interviews/:sessionId"
+                element={<InterviewSessionPage />}
               />
               <Route
                 path="/app/verification"
