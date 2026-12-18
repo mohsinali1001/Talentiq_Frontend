@@ -1,0 +1,84 @@
+
+import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
+import AuthLayout from "../features/auth/pages/AuthLayout";
+import LoginPage from "../features/auth/pages/LoginPage";
+import RegisterPage from "../features/auth/pages/RegisterPage";
+import ForgotPasswordPage from "../features/auth/pages/ForgotPasswordPage";
+import DashboardPage from "../features/dashboard/pages/DashboardPage";
+import RequireAuth from "./guards/RequireAuth";
+import GuestOnly from "./guards/GuestOnly";
+
+function HomePage() {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-[#f7f8fa] px-6">
+      <div className="w-full max-w-xl text-center">
+        <img
+          src="/brand/talentiq-logo.png"
+          alt="TalentIQ"
+          className="mx-auto mb-8 h-30 w-auto object-contain"
+        />
+
+        <h1 className="text-4xl font-semibold tracking-tight text-slate-900">
+          Build your career with intelligence.
+        </h1>
+
+        <p className="mx-auto mt-4 max-w-md leading-7 text-slate-500">
+          Evaluate your skills, understand your career readiness, and plan
+          your next professional step.
+        </p>
+
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link
+            to="/login"
+            className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+          >
+            Sign in
+          </Link>
+
+          <Link
+            to="/register"
+            className="rounded-lg border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Create account
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function NotFoundPage() {
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#f7f8fa] px-6 text-center">
+      <h1 className="text-5xl font-semibold text-slate-900">404</h1>
+      <p className="mt-3 text-slate-500">The page you requested was not found.</p>
+      <Link to="/" className="mt-6 font-medium text-blue-600 hover:text-blue-700">
+        Return home
+      </Link>
+    </main>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+
+        <Route element={<GuestOnly />}>
+          <Route element={<AuthLayout />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          </Route>
+        </Route>
+
+        <Route element={<RequireAuth />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+        </Route>
+
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
