@@ -16,6 +16,19 @@ const JOB_CONTEXT_ROLES = new Set([
   "admin",
 ]);
 
+const MAX_HISTORY_TURNS = 8;
+const MAX_HISTORY_TEXT_LENGTH = 2000;
+
+function buildHistory(messages) {
+  return messages
+    .filter((item) => item.text && item.text.trim())
+    .slice(-MAX_HISTORY_TURNS)
+    .map((item) => ({
+      role: item.sender === "user" ? "user" : "assistant",
+      text: item.text.slice(0, MAX_HISTORY_TEXT_LENGTH),
+    }));
+}
+
 export default function CoachChatPage() {
   const { role } = useAuth();
   const chatMutation = useCoachChatMutation();
@@ -64,8 +77,8 @@ export default function CoachChatPage() {
       setLastFailedPayload(payload);
       setRequestError(
         error?.normalized?.message ||
-          error?.message ||
-          "Unable to reach the AI Career Coach. Your message has been preserved.",
+        error?.message ||
+        "Unable to reach the AI Career Coach. Your message has been preserved.",
       );
     }
   }
@@ -85,6 +98,7 @@ export default function CoachChatPage() {
 
     const payload = {
       message: parsed.data.message,
+      history: buildHistory(messages),
     };
     if (showJobIdField && parsed.data.job_id) {
       payload.job_id = parsed.data.job_id;
