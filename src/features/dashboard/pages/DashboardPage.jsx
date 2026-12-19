@@ -4,9 +4,14 @@ import {
   Award,
   BadgeCheck,
   BookOpen,
+  Bookmark,
   Bot,
+  Briefcase,
+  Building2,
   ClipboardCheck,
+  ClipboardList,
   Compass,
+  FilePlus2,
   FileText,
   FlaskConical,
   GraduationCap,
@@ -16,6 +21,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   User,
+  Users,
 } from "lucide-react";
 import { useAuth } from "../../../app/providers/AuthProvider";
 import Card from "../../../components/ui/Card";
@@ -110,6 +116,70 @@ const WORKSPACE_ACTIONS = [
       "Configure role-based mock interviews, submit answers, and review feedback.",
     icon: Mic,
     roles: ["admin"],
+  },
+  {
+    to: "/app/jobs",
+    title: "Browse Jobs",
+    description:
+      "Search and filter active job openings by type and remote arrangement.",
+    icon: Briefcase,
+    roles: null,
+  },
+  {
+    to: "/app/jobs/saved",
+    title: "Saved Jobs",
+    description:
+      "Manage saved job postings and revisit opportunities.",
+    icon: Bookmark,
+    roles: ["admin"],
+  },
+  {
+    to: "/app/jobs/applications",
+    title: "My Applications",
+    description:
+      "Review submitted applications and track their current status.",
+    icon: ClipboardList,
+    roles: ["admin"],
+  },
+  {
+    to: "/app/companies",
+    title: "Company Directory",
+    description:
+      "Explore registered hiring organizations and their profiles.",
+    icon: Building2,
+    roles: null,
+  },
+  {
+    to: "/app/recruiter/dashboard",
+    title: "Recruiter Overview",
+    description:
+      "View active job counts, applicant status funnel, and average AI match scores.",
+    icon: Users,
+    roles: ["recruiter", "placement_officer", "hr_demo", "admin"],
+  },
+  {
+    to: "/app/recruiter/jobs",
+    title: "Recruiter Job Management",
+    description:
+      "Edit owned job postings, inspect applicants, rank candidates, and export CSVs.",
+    icon: Briefcase,
+    roles: ["recruiter", "placement_officer", "hr_demo", "admin"],
+  },
+  {
+    to: "/app/recruiter/jobs/new",
+    title: "Post a Job",
+    description:
+      "Create a new job listing with optional AI description drafting.",
+    icon: FilePlus2,
+    roles: ["recruiter", "placement_officer", "hr_demo", "admin"],
+  },
+  {
+    to: "/app/recruiter/company",
+    title: "My Company Profile",
+    description:
+      "Create or update your company's directory profile.",
+    icon: Building2,
+    roles: ["recruiter", "placement_officer", "hr_demo", "admin"],
   },
   {
     to: "/app/verification",

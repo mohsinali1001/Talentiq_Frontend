@@ -21,6 +21,18 @@ import BadgesPage from "../features/assessments/pages/BadgesPage";
 import InterviewPage from "../features/interviews/pages/InterviewPage";
 import InterviewSessionPage from "../features/interviews/pages/InterviewSessionPage";
 import InterviewHistoryPage from "../features/interviews/pages/InterviewHistoryPage";
+import JobBoardPage from "../features/jobs/pages/JobBoardPage";
+import JobDetailsPage from "../features/jobs/pages/JobDetailsPage";
+import SavedJobsPage from "../features/jobs/pages/SavedJobsPage";
+import MyApplicationsPage from "../features/jobs/pages/MyApplicationsPage";
+import CompanyDirectoryPage from "../features/companies/pages/CompanyDirectoryPage";
+import MyCompanyPage from "../features/companies/pages/MyCompanyPage";
+import RecruiterDashboardPage from "../features/recruiter/pages/RecruiterDashboardPage";
+import RecruiterJobsPage from "../features/recruiter/pages/RecruiterJobsPage";
+import RecruiterJobCreatePage from "../features/recruiter/pages/RecruiterJobCreatePage";
+import RecruiterJobEditPage from "../features/recruiter/pages/RecruiterJobEditPage";
+import RecruiterJobApplicantsPage from "../features/recruiter/pages/RecruiterJobApplicantsPage";
+import RecruiterApplicantDetailPage from "../features/recruiter/pages/RecruiterApplicantDetailPage";
 import PersonalProfilePage from "../features/profile/pages/PersonalProfilePage";
 import AcademicProfilePage from "../features/profile/pages/AcademicProfilePage";
 import SkillsPage from "../features/skills/pages/SkillsPage";
@@ -72,6 +84,13 @@ function HomePage() {
           >
             Skill assessments
           </Link>
+
+          <Link
+            to="/jobs"
+            className="rounded-lg border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Browse jobs
+          </Link>
         </div>
       </div>
     </main>
@@ -101,6 +120,9 @@ export default function App() {
             path="/assessments/topics"
             element={<AssessmentTopicsPage />}
           />
+          <Route path="/jobs" element={<JobBoardPage />} />
+          <Route path="/jobs/:jobId" element={<JobDetailsPage />} />
+          <Route path="/companies" element={<CompanyDirectoryPage />} />
         </Route>
 
         <Route element={<GuestOnly />}>
@@ -131,6 +153,9 @@ export default function App() {
               element={<BulletImproverPage />}
             />
             <Route path="/app/coach" element={<CoachChatPage />} />
+            <Route path="/app/jobs" element={<JobBoardPage />} />
+            <Route path="/app/jobs/:jobId" element={<JobDetailsPage />} />
+            <Route path="/app/companies" element={<CompanyDirectoryPage />} />
 
             <Route element={<RequireRole allowedRoles={["student"]} />}>
               <Route
@@ -170,6 +195,11 @@ export default function App() {
                 path="/app/student/interviews/:sessionId"
                 element={<InterviewSessionPage />}
               />
+              <Route path="/app/jobs/saved" element={<SavedJobsPage />} />
+              <Route
+                path="/app/jobs/applications"
+                element={<MyApplicationsPage />}
+              />
               <Route
                 path="/app/verification"
                 element={<StudentVerificationPage />}
@@ -197,6 +227,48 @@ export default function App() {
               <Route
                 path="/app/attrition/demo"
                 element={<AttritionPredictionPage />}
+              />
+            </Route>
+
+            <Route
+              element={
+                <RequireRole
+                  allowedRoles={[
+                    "recruiter",
+                    "placement_officer",
+                    "hr_demo",
+                    "admin",
+                  ]}
+                />
+              }
+            >
+              <Route
+                path="/app/recruiter/dashboard"
+                element={<RecruiterDashboardPage />}
+              />
+              <Route
+                path="/app/recruiter/company"
+                element={<MyCompanyPage />}
+              />
+              <Route
+                path="/app/recruiter/jobs"
+                element={<RecruiterJobsPage />}
+              />
+              <Route
+                path="/app/recruiter/jobs/new"
+                element={<RecruiterJobCreatePage />}
+              />
+              <Route
+                path="/app/recruiter/jobs/:jobId/edit"
+                element={<RecruiterJobEditPage />}
+              />
+              <Route
+                path="/app/recruiter/jobs/:jobId/applicants"
+                element={<RecruiterJobApplicantsPage />}
+              />
+              <Route
+                path="/app/recruiter/jobs/:jobId/applicants/:applicationId"
+                element={<RecruiterApplicantDetailPage />}
               />
             </Route>
 

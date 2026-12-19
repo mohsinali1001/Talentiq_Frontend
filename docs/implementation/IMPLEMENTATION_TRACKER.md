@@ -10,8 +10,8 @@
 - **Frontend stack:** React 19, Vite 8, JavaScript, Tailwind CSS v4, React Router v7, TanStack Query v5, Axios, Supabase JS Auth, React Hook Form, Zod, Lucide React
 - **Backend stack:** Python, FastAPI, Supabase PostgreSQL, Supabase Auth (existing, unmodified)
 - **API base URL:** `http://127.0.0.1:8000/api/v1`
-- **Current completed phase:** Phase 1 completed; Phases 2, 3, 4, 5, and 6 code & static/contract verification completed (live Supabase end-to-end QA pending in connected runtime)
-- **Current implementation status:** Phase 6 implemented and verified against backend OpenAPI/Pydantic contracts, Zod validation & payload boundary tests, `oxlint`, FastAPI `TestClient` checks, and `vite build`
+- **Current completed phase:** Phase 1 completed; Phases 2, 3, 4, 5, 6, 7, and 8 code & static/contract verification completed (live Supabase end-to-end QA pending in connected runtime)
+- **Current implementation status:** Phase 8 implemented and verified against backend OpenAPI/Pydantic contracts, Zod validation & helper tests, `oxlint`, FastAPI `TestClient` checks, and `vite build`
 
 ---
 
@@ -26,8 +26,8 @@
 | 4 | ML predictions | Implemented (live E2E QA pending) | 2026-12-19 |
 | 5 | Resume studio and AI coach | Implemented (live E2E QA pending) | 2026-12-19 |
 | 6 | Assessments and mock interviews | Implemented (live E2E QA pending) | 2026-12-19 |
-| 7 | Job board and applications | Not started | |
-| 8 | Recruiter workspace and ATS | Not started | |
+| 7 | Job board and applications | Implemented (live E2E QA pending) | 2026-12-19 |
+| 8 | Recruiter workspace and ATS | Implemented (live E2E QA pending) | 2026-12-19 |
 | 9 | Talent directory, scheduler and messaging | Not started | |
 | 10 | Admin and officer operations | Not started | |
 | 11 | Quality assurance and release | Not started | |
@@ -363,6 +363,73 @@
 
 ---
 
+## Phase 7 — Public Job Board and Student Applications
+
+- **Status:** Implemented (live authenticated Supabase E2E QA pending in connected browser)
+- **Verified Backend Contract Record (`app/api/v1/jobs.py`, `app/schemas/jobs.py`, `supabase/schema.sql`, OpenAPI):**
+  - `GET /jobs` (public, no auth): query params `q` (`maxLength=100`), `job_type` (`full_time | part_time | internship | contract`), `remote_type` (`remote | hybrid | onsite`); returns active `jobs` ordered newest first (no pagination params).
+  - `GET /jobs/{job_id}` (public, no auth): returns single `jobs` record (`404` if not found).
+  - `POST /jobs/{job_id}/save` (`student`, `admin`): upserts `(student_id, job_id)` in `saved_jobs`.
+  - `DELETE /jobs/{job_id}/save` (`student`, `admin`): deletes matching `saved_jobs` entry and returns `{ saved: false, job_id }`.
+  - `POST /jobs/{job_id}/apply` (`student`, `admin`; `201`; `JobApplyRequest`, `extra="forbid"`): accepts `resume_text` (`30..100000` chars) and optional `cover_letter` (`null` or `<= 5000` chars). Rejects duplicate applications (`409 ALREADY_APPLIED`) and closed jobs (`400 JOB_CLOSED`). Computes initial `ai_score`, `ai_tier`, `matched_skills`, `missing_skills`, and inserts `status: "applied"`.
+  - `GET /jobs/saved/me` (`student`, `admin`): returns `saved_jobs` rows with nested `jobs(*)` join.
+  - `GET /jobs/applications/me` (`student`, `admin`): returns `job_applications` rows ordered newest first (`status` enum: `applied`, `under_review`, `shortlisted`, `interview`, `accepted`, `rejected`, without status transition history).
+- **Subphases:**
+  - [x] `7.1` Public job listing and API integration (`jobs.api.js`, `jobsKeys.js`, `useJobs.js`, `JobBoardPage`, `JobCard`)
+  - [x] `7.2` Job search and supported filters (`JobSearchBar`, `JobFilters`, debounced `q`, `job_type`, `remote_type`, clear filters)
+  - [x] `7.3` Job detail page (`JobDetailsPage`, `JobDetailsView`, loading/error/not-found/unauthenticated states)
+  - [x] `7.4` Save and unsave jobs (`JobSaveButton`, `useSaveJobMutation`, `useUnsaveJobMutation`, cache invalidation)
+  - [x] `7.5` Job application form and submission (`JobApplicationForm`, `jobApplyFormSchema`, `toJobApplyPayload`, 409/422/400 handling)
+  - [x] `7.6` Saved jobs page (`SavedJobsPage`, `SavedJobsList`)
+  - [x] `7.7` My applications page (`MyApplicationsPage`, `MyApplicationsList`)
+  - [x] `7.8` Application status tracking (`JobApplicationStatus` mapped to exact backend enum values)
+  - [x] `7.9` Routing, navigation and role access (`PublicLayout`, `App.jsx`, `AppShell.jsx`, `CareerPreparationOverview.jsx`, `DashboardPage.jsx`)
+  - [x] `7.10` Integration testing and acceptance (Zod/helper suite, `oxlint`, `vite build`, static safety check, FastAPI `TestClient`)
+- **Verification completed:**
+  - Inspected `app/api/v1/jobs.py`, `app/schemas/jobs.py`, `supabase/schema.sql`, and runtime OpenAPI schemas.
+  - `npx oxlint .` passed with 0 errors and 0 Phase 7 warnings.
+  - `npm run build` (`vite build`) passed cleanly.
+  - Node Zod & helper test assertions passed (`JOB_TYPES`, `REMOTE_TYPES`, `APPLICATION_STATUSES`, `jobFilterSchema`, `jobApplyFormSchema`, `jobApplyPayloadSchema`, `toJobApplyPayload`, formatters, `extractSavedJobRecord`).
+  - Static safety grep confirmed zero `.from(`, `localStorage`, `sessionStorage`, or `dangerouslySetInnerHTML` usage across Phase 7 files.
+  - FastAPI `TestClient` verified all 5 protected Phase 7 endpoints return `401` unauthenticated; mocked `get_admin_supabase` `TestClient` check confirmed `GET /api/v1/jobs` filtering and `GET /api/v1/jobs/{job_id}` 200/404 responses.
+- **Known issues / remaining work:** Live authenticated browser E2E testing against Supabase (`jobs`, `saved_jobs`, `job_applications`) remains pending in a connected runtime.
+
+---
+
+## Phase 8 — Recruiter Workspace and ATS
+
+- **Status:** Implemented (live authenticated Supabase E2E QA pending in connected browser)
+- **Verified Backend Contract Record (`app/api/v1/jobs.py`, `app/api/v1/companies.py`, `app/api/v1/analytics.py`, `app/schemas/jobs.py`, `app/services/resume_service.py`, OpenAPI):**
+  - Permitted roles across all protected Phase 8 recruiter/ATS/company-write endpoints: `recruiter`, `placement_officer`, `hr_demo`, `admin`.
+  - `GET /analytics/recruiter-overview`: returns `{ total_jobs, active_jobs, total_applications, average_ai_score, status_funnel }` scoped to `recruiter_id == ctx.user_id`.
+  - `GET /companies` (public): returns `companies` ordered newest first; `GET /companies/me` and `PUT /companies/me` (`CompanyUpsertRequest`, `extra="forbid"`) manage the caller's company profile.
+  - `POST /jobs/ai-description` (`JobDescriptionDraftRequest`, `extra="forbid"`): returns editable draft `{ title, company_name, description }` without saving.
+  - `POST /jobs` (`201`, `JobCreateRequest`, `extra="forbid"`): creates an `"active"` job owned by `ctx.user_id`; `PATCH /jobs/{job_id}` (`JobUpdateRequest`, `extra="forbid"`) updates `title`, `description`, `required_skills`, `location`, `status` (`active | paused | closed`) with ownership check (`admin` or `recruiter_id == ctx.user_id`). No `DELETE /jobs/{job_id}` or `GET /jobs/me` (paused/closed jobs list) exists.
+  - `GET /jobs/{job_id}/applications`: returns job's `job_applications` sorted by `ai_score` desc (with `student_id`, `id`, `cover_letter`, `resume_text`, `status`, `ai_score`, `ai_tier`, `score_breakdown`, `matched_skills`, `missing_skills`, `rank`, `recruiter_notes`, `created_at`; no candidate name/email/phone joined).
+  - `PATCH /jobs/applications/{application_id}/status` (`ApplicationStatusUpdateRequest`, `extra="forbid"`) & `PATCH /jobs/applications/bulk-status` (`BulkApplicationStatusRequest`, `extra="forbid"`, 1–50 IDs): update `status` and optional `recruiter_notes` and notify candidates.
+  - `POST /jobs/{job_id}/rank-all`: runs backend TF-IDF batch ranking (`score_candidates_batch`) and persists `ai_score`, `ai_tier`, `score_breakdown`, `matched_skills`, `missing_skills`, and `rank`.
+  - `POST /jobs/{job_id}/compare-candidates` (`CompareCandidatesRequest`, `extra="forbid"`, 2–5 IDs): returns side-by-side candidate comparison ordered by `ai_score`.
+  - `GET /jobs/{job_id}/export`: returns `text/csv` `StreamingResponse` (`job_{job_id}_ranking.csv`).
+- **Subphases:**
+  - [x] `8.1` Recruiter dashboard and summary (`RecruiterDashboardPage`, `RecruiterOverviewCards` via `GET /analytics/recruiter-overview`)
+  - [x] `8.2` Recruiter job management & AI drafting (`RecruiterJobsPage`, `RecruiterJobCreatePage`, `RecruiterJobEditPage`, `RecruiterJobForm`, `JobDescriptionDraftPanel`, plus `CompanyDirectoryPage` and `MyCompanyPage`)
+  - [x] `8.3` Applicant listing and filtering (`RecruiterJobApplicantsPage`, `ApplicantPipelineTable`, status filter & rank/score/date sorting)
+  - [x] `8.4` Applicant details and resume review (`RecruiterApplicantDetailPage`, safe `whitespace-pre-wrap` resume/cover-letter inspection)
+  - [x] `8.5` Application status management (`ApplicantStatusForm` + `ConfirmDialog`-gated bulk status update)
+  - [x] `8.6` ATS evaluation, ranking, comparison & CSV export (`rankAllCandidates`, `CandidateComparisonPanel`, `exportJobApplicationsCsv` Blob download)
+  - [x] `8.7` Routing, navigation and role access (`App.jsx`, `AppShell.jsx`, `PublicLayout.jsx`, `DashboardPage.jsx` scoped to `recruiter`, `placement_officer`, `hr_demo`, `admin`)
+  - [x] `8.8` Integration testing and acceptance (Zod/helper suite, `oxlint`, `vite build`, static safety scan, FastAPI `TestClient`)
+- **Verification completed:**
+  - Inspected `jobs.py`, `companies.py`, `analytics.py`, `schemas/jobs.py`, `resume_service.py`, and runtime OpenAPI schemas.
+  - `npx oxlint .` passed with 0 errors and 0 Phase 8 warnings.
+  - `npm run build` (`vite build`) passed cleanly.
+  - Node Zod & helper assertions passed (`companyUpsertFormSchema`, `toCompanyUpsertPayload`, `getSafeExternalUrl`, `jobDescriptionDraftFormSchema`, `toJobDescriptionDraftPayload`, `jobCreateFormSchema`, `toJobCreatePayload`, `jobUpdateFormSchema`, `toJobUpdatePayload`, `applicationStatusFormSchema`, `toApplicationStatusPayload`, `bulkApplicationStatusPayloadSchema`, `compareCandidatesPayloadSchema`, `filterRecruiterJobs`, `filterAndSortApplicants`).
+  - Static safety grep confirmed zero `.from(`, `localStorage`, `sessionStorage`, or `dangerouslySetInnerHTML` usage across Phase 8 files.
+  - FastAPI `TestClient` verified all 12 protected Phase 8 endpoints return `401` unauthenticated; mocked `get_admin_supabase` confirmed `GET /api/v1/companies` returns `200`.
+- **Known issues / remaining work:** Live authenticated browser E2E testing against Supabase (`companies`, `jobs`, `job_applications`, `notifications`) remains pending in a connected runtime.
+
+---
+
 ## API Integration Record
 
 | Feature | Method | Endpoint | Contract verified | Integrated | Tested |
@@ -421,6 +488,36 @@
 | List mock interview history | GET | `/interviews/history/me` | Yes | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
 | Get mock interview detail | GET | `/interviews/{session_id}` | Yes | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
 
+### Phase 7 Endpoints
+
+| Feature | Method | Endpoint | Request contract verified | Response verified | Integrated | Tested |
+|---|---|---|---|---|---|---|
+| List public jobs | GET | `/jobs` (`q`, `job_type`, `remote_type`) | Yes | Yes | Yes | Static/OpenAPI + Zod + mocked TestClient (live DB pending) |
+| Get job details | GET | `/jobs/{job_id}` | Yes | Yes | Yes | Static/OpenAPI + mocked TestClient 200/404 (live DB pending) |
+| Save job | POST | `/jobs/{job_id}/save` | Yes (auth `student`, `admin`) | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Unsave job | DELETE | `/jobs/{job_id}/save` | Yes (auth `student`, `admin`) | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Apply to job | POST | `/jobs/{job_id}/apply` | Yes (`JobApplyRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| List saved jobs | GET | `/jobs/saved/me` | Yes (auth `student`, `admin`) | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| List my applications | GET | `/jobs/applications/me` | Yes (auth `student`, `admin`) | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+
+### Phase 8 Endpoints
+
+| Feature | Method | Endpoint | Request contract verified | Response verified | Integrated | Tested |
+|---|---|---|---|---|---|---|
+| Recruiter analytics overview | GET | `/analytics/recruiter-overview` | Yes (auth recruiter/officer/hr/admin) | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Public company directory | GET | `/companies` | Yes (public) | Yes | Yes | Static/OpenAPI + mocked TestClient 200 (live DB pending) |
+| Get my company profile | GET | `/companies/me` | Yes (auth recruiter/officer/hr/admin) | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Upsert my company profile | PUT | `/companies/me` | Yes (`CompanyUpsertRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Draft AI job description | POST | `/jobs/ai-description` | Yes (`JobDescriptionDraftRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Create job listing | POST | `/jobs` | Yes (`JobCreateRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Update job listing | PATCH | `/jobs/{job_id}` | Yes (`JobUpdateRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| List job applicants | GET | `/jobs/{job_id}/applications` | Yes (owner or admin) | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Update application status | PATCH | `/jobs/applications/{application_id}/status` | Yes (`ApplicationStatusUpdateRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Bulk update application status | PATCH | `/jobs/applications/bulk-status` | Yes (`BulkApplicationStatusRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Rank all candidates | POST | `/jobs/{job_id}/rank-all` | Yes (owner or admin) | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Compare selected candidates | POST | `/jobs/{job_id}/compare-candidates` | Yes (`CompareCandidatesRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Export applicants CSV | GET | `/jobs/{job_id}/export` | Yes (owner or admin) | Yes (`text/csv` Blob) | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+
 ---
 
 ## Architecture Decisions
@@ -441,6 +538,11 @@
 - **Phase 5 Privacy:** No resume text, PDF content, or coach messages are logged, placed in URLs, cached in `localStorage`/`sessionStorage`, or rendered with `dangerouslySetInnerHTML`.
 - **Phase 6 Assessments statelessness & refresh handling:** `POST /assessments/start` is stateless (returns `{ topic, questions }` without creating a DB session). `/app/student/assessments/:sessionId` uses the URL-encoded topic slug, receives `{ topic, questions }` via router state, and on direct reload without router state offers a clean "Start Assessment" fallback instead of caching answers or questions in `localStorage`.
 - **Phase 6 Mock interview lifecycle & keyword hygiene:** `InterviewQuestion` omits backend-supplied `expected_keywords` during active answering so hints are not leaked prematurely; `InterviewSessionPage` pauses on returned `InterviewFeedback` before advancing to the next unanswered question and delegates completed or refreshed finished sessions to `InterviewDetailView`.
+- **Phase 7 Public browsing vs. authenticated app routes:** `/jobs` and `/jobs/:jobId` render inside `PublicLayout` for unauthenticated visitors, while `/app/jobs` and `/app/jobs/:jobId` render inside `AppShell` for authenticated users (`student`, `admin`, and other roles viewing listings). Unauthenticated save/apply actions prompt sign-in and navigate to `/login` with `state: { from: location }` without calling protected endpoints.
+- **Phase 7 Text-only `JobApplyRequest` & application status tracking:** `JobApplicationForm` strictly validates `resume_text` (`30..100000` chars) and optional `cover_letter` (`<= 5000` chars or `null`) matching `JobApplyRequest` (`extra="forbid"`) without sending multipart files or extra keys. Because `GET /jobs/applications/me` returns only `job_id`, `status`, `created_at`, and initial matching fields without joining `jobs` or returning status transition timestamps, `MyApplicationsList` enriches job titles/companies when available from active `/jobs` cache and `JobApplicationStatus` renders current stage progress without inventing history dates.
+- **Phase 8 Recruiter role & ownership boundaries:** Frontend `RequireRole` and sidebar navigation align with backend `require_roles("recruiter", "placement_officer", "hr_demo", "admin")`. `filterRecruiterJobs` narrows `GET /jobs` by `job.recruiter_id === user.id` for non-admin users while keeping backend ownership checks (`403`) authoritative.
+- **Phase 8 AI job draft & bulk action safety:** `JobDescriptionDraftPanel` renders generated drafts separately and copies into the form only on explicit click (`Use Draft in Description`). Bulk status updates enforce 1–50 selections and require `ConfirmDialog` confirmation before submitting `PATCH /jobs/applications/bulk-status`.
+- **Phase 8 Applicant pipeline routing without global or single-application endpoints:** Because the backend exposes `GET /jobs/{job_id}/applications` (per job) and has no global `/jobs/applications` or single `GET /jobs/applications/{application_id}` endpoint, applicant review uses `/app/recruiter/jobs/:jobId/applicants` and `/app/recruiter/jobs/:jobId/applicants/:applicationId`, ensuring refresh safety and displaying only `student_id`, `id`, ATS scores, skills, cover letter, and resume text without inventing candidate names or emails.
 
 ---
 
@@ -454,4 +556,6 @@
 - **Coach chat history read endpoint:** Backend inserts turns into `coach_messages` inside `POST /coach/chat`, but exposes no endpoint to fetch prior coach conversations. `CoachChatPage` explicitly labels conversations as session-only.
 - **Backend `difficulty` parameter in `POST /interviews/start`:** `StartInterviewRequest` validates `difficulty` (`easy | medium | hard | mixed`), so the frontend form exposes and submits it faithfully, though backend `interview_service.start_session` currently does not filter `QUESTION_BANK` by `difficulty`. Documented as observed backend behavior with no backend modification.
 - **Assessment quiz resume & explanations:** `POST /assessments/start` returns no server session ID and `POST /assessments/submit` returns aggregate score/pass status without per-question explanations; the UI handles refresh cleanly via topic restart and renders only backend-returned result fields.
-- **Live Supabase end-to-end verification pending:** Phase 2, Phase 3, Phase 4, Phase 5, and Phase 6 live authenticated browser E2E checks against Supabase DB remain pending in a live connected browser session; static build, `oxlint`, Zod schema/boundary assertions, OpenAPI verification, and FastAPI `TestClient` checks passed.
+- **Backend job listing, deletion, and edit-field limits:** `GET /jobs` filters `status == "active"`, so paused/closed recruiter jobs are not listed on `RecruiterJobsPage` (direct job ID URLs still work via `GET /jobs/{job_id}`). No `DELETE /jobs/{job_id}` endpoint exists, and `JobUpdateRequest` does not accept `company_name`, `job_type`, `remote_type`, `min_salary`, or `max_salary` (shown read-only in edit mode).
+- **Applicant identity fields & single-application endpoint:** `GET /jobs/{job_id}/applications` returns `student_id` and `id` without joining `profiles` for candidate name or email, and no global `/jobs/applications` or single `GET /jobs/applications/{application_id}` endpoint exists; UI renders `student_id`/`id` faithfully without fabrication.
+- **Live Supabase end-to-end verification pending:** Phase 2, Phase 3, Phase 4, Phase 5, Phase 6, Phase 7, and Phase 8 live authenticated browser E2E checks against Supabase DB remain pending in a live connected browser session; static build, `oxlint`, Zod schema/boundary assertions, OpenAPI verification, and FastAPI `TestClient` checks passed.

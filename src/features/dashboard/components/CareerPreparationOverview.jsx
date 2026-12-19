@@ -4,7 +4,10 @@ import {
   BadgeCheck,
   BarChart3,
   BookOpen,
+  Bookmark,
   Bot,
+  Briefcase,
+  ClipboardList,
   Compass,
   FileText,
   GraduationCap,
@@ -108,6 +111,24 @@ const PREP_LINKS = [
     label: "Mock Interviews",
     note: "Role practice & feedback",
     icon: Mic,
+  },
+  {
+    to: "/app/jobs",
+    label: "Browse Jobs",
+    note: "Search active openings",
+    icon: Briefcase,
+  },
+  {
+    to: "/app/jobs/saved",
+    label: "Saved Jobs",
+    note: "Bookmarked job listings",
+    icon: Bookmark,
+  },
+  {
+    to: "/app/jobs/applications",
+    label: "My Applications",
+    note: "Submitted status tracking",
+    icon: ClipboardList,
   },
 ];
 
