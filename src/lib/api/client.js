@@ -15,6 +15,8 @@ export const api = axios.create({
   timeout: 30000,
   headers: {
     Accept: "application/json",
+    // Lets API calls pass ngrok's free-plan browser warning page. Ignored by any other host.
+    "ngrok-skip-browser-warning": "true",
   },
 });
 
