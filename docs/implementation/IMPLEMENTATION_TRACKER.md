@@ -10,8 +10,8 @@
 - **Frontend stack:** React 19, Vite 8, JavaScript, Tailwind CSS v4, React Router v7, TanStack Query v5, Axios, Supabase JS Auth, React Hook Form, Zod, Lucide React
 - **Backend stack:** Python, FastAPI, Supabase PostgreSQL, Supabase Auth (existing, unmodified)
 - **API base URL:** `http://127.0.0.1:8000/api/v1`
-- **Current completed phase:** Phase 1 completed; Phases 2, 3, 4, 5, 6, 7, 8, 9, and 10 code & static/contract verification completed (live Supabase end-to-end QA pending in connected runtime)
-- **Current implementation status:** Phase 10 implemented and verified against backend OpenAPI/Pydantic contracts, Zod validation & helper tests, `oxlint`, FastAPI `TestClient` checks, and `vite build`
+- **Current completed phase:** Phase 1 completed; Phases 2–10 implemented and verified via static, contract, automated `node --test`, `oxlint`, FastAPI `TestClient`, and `vite build` checks; Phase 11 QA & release preparation completed for offline/contract scope (live authenticated Supabase browser E2E QA pending in connected runtime)
+- **Current implementation status:** Phase 11 QA & release preparation verified (`npm test` 14/14 passed, `oxlint` 0 errors / 1 pre-existing warning on 241 files, `vite build` clean, cross-phase `TestClient` 401/403 matrix passed; live Supabase E2E pending)
 
 ---
 
@@ -30,7 +30,7 @@
 | 8 | Recruiter workspace and ATS | Implemented (live E2E QA pending) | 2026-12-19 |
 | 9 | Talent directory, scheduler and messaging | Implemented (live E2E QA pending) | 2026-12-19 |
 | 10 | Admin and officer operations | Implemented (live E2E QA pending) | 2026-12-19 |
-| 11 | Quality assurance and release | Not started | |
+| 11 | Quality assurance and release | Partially completed (static, unit, contract & release checks passed; live Supabase E2E pending) | 2026-12-19 |
 
 ---
 
@@ -489,6 +489,30 @@
 
 ---
 
+## Phase 11 — Quality Assurance and Release
+
+- **Status:** Partially completed (static audit, automated test suite, security/routing audit, cross-phase FastAPI `TestClient` role/auth audit, `oxlint`, `vite build`, production config, and release docs completed; live authenticated Supabase E2E pending connected runtime)
+- **Subphases:**
+  - [x] `11.1` Complete application audit (236 source files scanned; 54 routes & all `AppShell` nav items verified; 4 genuine issues identified & documented)
+  - [x] `11.2` Authentication and authorization testing (`TestClient` cross-phase audit: 25 unauthenticated routes -> `401`, 14 cross-role checks across all 5 roles -> `403`, plus `GuestOnly` / `LoginPage` safe `state.from` redirect fix)
+  - [x] `11.3` Feature-by-feature integration testing (`tests/schemas-and-helpers.test.mjs` & `tests/api-and-utils.test.mjs` verified Phases 2–10 Zod schemas, payload mappers, error normalization, and response unwrapping)
+  - [ ] `11.4` Live API and database integration testing (blocked in offline sandbox: outbound DNS/HTTP requests to Supabase raise `httpx.ConnectError`; requires connected Supabase runtime + live test accounts)
+  - [x] `11.5` Automated testing and defect resolution (added `npm test` via `node --test`, resolved `AuthLayout.jsx` missing `/brand/logo.png` + unused import + `new Date()` purity warning, resolved `GuestOnly.jsx`/`LoginPage.jsx` post-login redirect ignoring `state.from`)
+  - [x] `11.6` UI, responsive design and accessibility audit (code/layout review of grids, mobile cards/drawers, labels, `aria-*`, `ConfirmDialog` Escape/dialog semantics; interactive visual check across viewports pending live browser session)
+  - [x] `11.7` Security and privacy audit (`tests/security-and-routing.test.mjs`: zero `.from(`, `localStorage`, `sessionStorage`, `dangerouslySetInnerHTML`, `console.log`, or hardcoded `127.0.0.1:8000` across all `src/` files)
+  - [x] `11.8` Production configuration and build verification (added `.env.production.example` and `vercel.json` SPA rewrite fallback; verified `vite build` output in `dist/`)
+  - [x] `11.9` Documentation and release preparation (updated `README.md` and `IMPLEMENTATION_TRACKER.md`)
+- **Files created/modified in Phase 11:**
+  - Created: `src/features/auth/utils/redirect.js`, `tests/api-and-utils.test.mjs`, `tests/schemas-and-helpers.test.mjs`, `tests/security-and-routing.test.mjs`, `.env.production.example`, `vercel.json`
+  - Modified: `src/features/auth/pages/AuthLayout.jsx`, `src/features/auth/pages/LoginPage.jsx`, `src/app/guards/GuestOnly.jsx`, `package.json`, `README.md`, `docs/implementation/IMPLEMENTATION_TRACKER.md`
+- **Tests executed:**
+  - `npm test` (`node --test tests/*.test.mjs`): `14` passed, `0` failed, `0` skipped.
+  - `npx oxlint .`: `0` errors, `1` pre-existing warning (`AuthProvider.jsx:198`) across `241` files.
+  - `npm run build`: `vite build` succeeded (`2713` modules transformed).
+  - Cross-phase FastAPI `TestClient`: `2` public (`200`), `25` unauthenticated (`401`), `14` role-restricted (`403`) checks passed.
+
+---
+
 ## API Integration Record
 
 | Feature | Method | Endpoint | Contract verified | Integrated | Tested |
@@ -660,4 +684,4 @@
 - **Applicant identity fields & single-application endpoint:** `GET /jobs/{job_id}/applications` returns `student_id` and `id` without joining `profiles` for candidate name or email, and no global `/jobs/applications` or single `GET /jobs/applications/{application_id}` endpoint exists; UI renders `student_id`/`id` faithfully without fabrication.
 - **Backend `RoleUpdateRequest` omits `"recruiter"` & no user create/delete endpoints:** `RoleUpdateRequest.role` permits `student`, `placement_officer`, `hr_demo`, `admin`; `"recruiter"` cannot be assigned via `PATCH /admin/users/{user_id}/role`, and no admin user creation, deletion, or email search endpoint exists.
 - **No `GET` endpoint for `skill_edges` or `audit_log`, and `GET /career-path/roles` excludes `placement_officer`:** `SkillEdgesManager` supports edge creation and UUID/session deletion without fabricating a full edge list, `CareerRolesManager` gates active role listing to `admin` while still allowing `placement_officer` to create/manage session roles, and no audit-log browser screen is invented.
-- **Live Supabase end-to-end verification pending:** Phase 2, Phase 3, Phase 4, Phase 5, Phase 6, Phase 7, Phase 8, Phase 9, and Phase 10 live authenticated browser E2E checks against Supabase DB remain pending in a live connected browser session; static build, `oxlint`, Zod schema/boundary assertions, OpenAPI verification, and FastAPI `TestClient` checks passed.
+- **Live Supabase end-to-end verification pending:** Phase 2 through Phase 11 live authenticated browser E2E checks against connected Supabase DB & test accounts (`student`, `recruiter`, `placement_officer`, `hr_demo`, `admin`) remain pending in an online connected runtime; static build, `npm test` (14/14), `oxlint`, Zod schema/boundary assertions, OpenAPI verification, and FastAPI `TestClient` auth/role checks passed.

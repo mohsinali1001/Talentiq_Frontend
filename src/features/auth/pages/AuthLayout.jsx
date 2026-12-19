@@ -1,6 +1,8 @@
 
 import { Link, Outlet } from "react-router-dom";
-import { ArrowLeft, GraduationCap } from "lucide-react";
+import { GraduationCap } from "lucide-react";
+
+const COPYRIGHT_YEAR = new Date().getFullYear();
 
 export default function AuthLayout() {
   return (
@@ -9,7 +11,7 @@ export default function AuthLayout() {
         <section className="flex flex-col justify-between px-6 py-8 sm:px-12 lg:px-16">
           <Link to="/" className="flex items-center gap-3">
             <img
-              src="/brand/logo.png"
+              src="/brand/talentiq-logo.png"
               alt="TalentIQ"
               className="h-10 w-auto object-contain"
               onError={(event) => {
@@ -26,7 +28,7 @@ export default function AuthLayout() {
           </div>
 
           <p className="text-sm text-slate-500">
-            © {new Date().getFullYear()} TalentIQ. All rights reserved.
+            © {COPYRIGHT_YEAR} TalentIQ. All rights reserved.
           </p>
         </section>
 

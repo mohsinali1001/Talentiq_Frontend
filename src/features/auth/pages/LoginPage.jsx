@@ -1,11 +1,13 @@
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../../../app/providers/AuthProvider";
+import { getSafePostLoginPath } from "../utils/redirect";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login, authError, clearAuthError } = useAuth();
 
   const [form, setForm] = useState({
@@ -32,7 +34,7 @@ export default function LoginPage() {
 
     try {
       await login(form);
-      navigate("/dashboard", { replace: true });
+      navigate(getSafePostLoginPath(location.state), { replace: true });
     } catch (requestError) {
       setError(
         requestError.normalized?.message ||
