@@ -10,8 +10,8 @@
 - **Frontend stack:** React 19, Vite 8, JavaScript, Tailwind CSS v4, React Router v7, TanStack Query v5, Axios, Supabase JS Auth, React Hook Form, Zod, Lucide React
 - **Backend stack:** Python, FastAPI, Supabase PostgreSQL, Supabase Auth (existing, unmodified)
 - **API base URL:** `http://127.0.0.1:8000/api/v1`
-- **Current completed phase:** Phase 1 completed; Phases 2, 3, 4, 5, 6, 7, and 8 code & static/contract verification completed (live Supabase end-to-end QA pending in connected runtime)
-- **Current implementation status:** Phase 8 implemented and verified against backend OpenAPI/Pydantic contracts, Zod validation & helper tests, `oxlint`, FastAPI `TestClient` checks, and `vite build`
+- **Current completed phase:** Phase 1 completed; Phases 2, 3, 4, 5, 6, 7, 8, 9, and 10 code & static/contract verification completed (live Supabase end-to-end QA pending in connected runtime)
+- **Current implementation status:** Phase 10 implemented and verified against backend OpenAPI/Pydantic contracts, Zod validation & helper tests, `oxlint`, FastAPI `TestClient` checks, and `vite build`
 
 ---
 
@@ -28,8 +28,8 @@
 | 6 | Assessments and mock interviews | Implemented (live E2E QA pending) | 2026-12-19 |
 | 7 | Job board and applications | Implemented (live E2E QA pending) | 2026-12-19 |
 | 8 | Recruiter workspace and ATS | Implemented (live E2E QA pending) | 2026-12-19 |
-| 9 | Talent directory, scheduler and messaging | Not started | |
-| 10 | Admin and officer operations | Not started | |
+| 9 | Talent directory, scheduler and messaging | Implemented (live E2E QA pending) | 2026-12-19 |
+| 10 | Admin and officer operations | Implemented (live E2E QA pending) | 2026-12-19 |
 | 11 | Quality assurance and release | Not started | |
 
 ---
@@ -430,6 +430,65 @@
 
 ---
 
+## Phase 9 — Talent Directory, Scheduler and Messaging
+
+- **Status:** Implemented (live authenticated Supabase E2E QA pending in connected browser)
+- **Verified Backend Contract Record (`app/api/v1/companies.py`, `app/api/v1/scheduler.py`, `app/api/v1/messaging.py`, `app/api/v1/notifications.py`, `app/schemas/scheduler.py`, `app/algorithms/csp/scheduler.py`, OpenAPI):**
+  - `GET /companies/talent-directory` (`get_current_profile`, any authenticated user): query `q` (`maxLength=100`); returns approved-verification summaries `[{ student_id, full_name, university_name, degree, batch_year, cgpa, verified_badges }]`. No candidate detail endpoint exists.
+  - `POST /scheduler/solve` (`recruiter`, `placement_officer`, `hr_demo`, `admin`; `ScheduleSolveRequest`, `extra="forbid"`): executes backend CSP backtracking solver and returns `{ status: "solved" | "unsatisfiable", conflicts, scheduled_count, total_required, assignments, solve_ms, reason? }`.
+  - `POST /scheduler/schedules` (`201`, same 4 roles; `ScheduleSaveRequest`, `extra="forbid"`) & `GET /scheduler/schedules`: saves and lists `created_by == ctx.user_id` schedules. No update/delete/calendar-sync endpoints exist.
+  - `POST /messaging/conversations` (`201`, `StartConversationRequest`), `GET /messaging/conversations`, `GET /messaging/conversations/{conv_id}/messages`, `POST /messaging/conversations/{conv_id}/messages` (`201`, `SendMessageRequest`), `POST /messaging/conversations/{conv_id}/read`, `GET /messaging/unread-count`: participant-restricted (`student_id` or `recruiter_id`; `404` for non-participants on thread routes, `403` if non-participant starts conversation). Request-based refresh (no WebSockets).
+  - `GET /notifications`, `PATCH /notifications/{notification_id}/read`, `POST /notifications/read-all`: authenticated inbox returning `{ items, unread_count }` with mark-one-read and mark-all-read.
+- **Subphases:**
+  - [x] `9.1` Backend contract inspection & access-control verification
+  - [x] `9.2` Talent directory & candidate discovery (`TalentDirectoryPage`, `TalentCard`, `q` query search, badge filter, CGPA/batch/name sorting; no unverified detail endpoint fabricated)
+  - [x] `9.3` CSP interview scheduler (`SchedulerPage`, `SchedulerBuilderForm`, `ScheduleSolveResult`, `SavedSchedulesList`)
+  - [x] `9.4` Messaging & conversations (`MessagingPage`, `ConversationList`, `MessageThread`, `StartConversationButton` wired on `RecruiterApplicantDetailPage` and `MyApplicationsList`)
+  - [x] `9.5` Notifications inbox & unread indicators (`NotificationsPage`, topbar unread badges for messages & notifications in `AppShell`)
+  - [x] `9.6` Routing, navigation & role access (`App.jsx`, `AppShell.jsx`, `CareerPreparationOverview.jsx`, `DashboardPage.jsx`)
+  - [x] `9.7` Integration testing & acceptance (Zod/helper suite, `oxlint`, `vite build`, static safety scan, FastAPI `TestClient`)
+- **Verification completed:**
+  - Inspected `companies.py`, `scheduler.py`, `messaging.py`, `notifications.py`, `schemas/scheduler.py`, `algorithms/csp/scheduler.py`, `schema.sql`, and runtime OpenAPI schemas.
+  - `npx oxlint .` passed with 0 errors and 0 Phase 9 warnings.
+  - `npm run build` (`vite build`) passed cleanly.
+  - Node Zod & helper assertions passed (`talentSearchSchema`, `extractUniqueBadges`, `filterAndSortTalent`, `parseCommaList`, `scheduleSolveFormSchema`, `scheduleSolvePayloadSchema`, `toScheduleSolvePayload`, `scheduleSaveFormSchema`, `scheduleSavePayloadSchema`, `toScheduleSavePayload`, `startConversationSchema`, `sendMessageFormSchema`, `sendMessagePayloadSchema`, `toSendMessagePayload`, `getCounterpartRoleLabel`).
+  - Static safety grep confirmed zero `.from(`, `localStorage`, `sessionStorage`, or `dangerouslySetInnerHTML` usage across Phase 9 files.
+  - FastAPI `TestClient` verified all 13 protected Phase 9 endpoints return `401` unauthenticated, `POST /api/v1/scheduler/solve` returns `200` (`solved`) for `recruiter` and `403` for `student`.
+- **Known issues / remaining work:** Live authenticated browser E2E testing against Supabase (`student_verifications`, `interview_schedules`, `conversations`, `messages`, `notifications`) remains pending in a connected runtime.
+
+---
+
+## Phase 10 — Admin and Officer Operations
+
+- **Status:** Implemented (live authenticated Supabase E2E QA pending in connected browser)
+- **Verified Backend Contract Record (`app/api/v1/admin.py`, `app/api/v1/models.py`, `app/schemas/admin.py`, `app/services/admin_service.py`, `app/repositories/prediction_repo.py`, `app/repositories/profile_repo.py`, `app/repositories/skill_repo.py`, `supabase/schema.sql`, OpenAPI):**
+  - `GET /admin/summary` (`placement_officer`, `admin`): invokes `admin_prediction_summary(p_caller_role)` and returns `{ total_predictions, counts_by_type, placement_outcome_split, placement_averages, predictions_last_30_days }`.
+  - `GET /admin/students` (`placement_officer` ONLY; `403` for `admin`): paginated `{ page, page_size }` (`1..50`) returning consented placement predictions (`profiles!inner(full_name, consent_share_with_officers)` where `consent_share_with_officers = true`).
+  - `GET /admin/users` (`admin` ONLY; `403` for `placement_officer`): paginated `{ page, page_size }` (`1..50`) returning `[{ id, full_name, role, created_at }]`.
+  - `PATCH /admin/users/{user_id}/role` (`admin` ONLY; `RoleUpdateRequest`, `extra="forbid"`): accepts `role` in `["student", "placement_officer", "hr_demo", "admin"]` (rejects self-role update with `422 VALIDATION_ERROR`; `"recruiter"` is not in `RoleUpdateRequest`).
+  - `POST /admin/skills` (`SkillNodeCreate`), `PATCH /admin/skills/{skill_id}` (`SkillNodeUpdate`), `DELETE /admin/skills/{skill_id}` (`placement_officer`, `admin`): full skill node CRUD + audit logging.
+  - `POST /admin/skill-edges` (`SkillEdgeCreate`, cycle check `422`) and `DELETE /admin/skill-edges/{edge_id}` (`placement_officer`, `admin`): no `GET` list endpoint exists for `skill_edges`.
+  - `POST /admin/roles` (`CareerRoleCreate`), `PATCH /admin/roles/{role_id}` (`CareerRoleUpdate`), `DELETE /admin/roles/{role_id}` (`placement_officer`, `admin`): note `GET /career-path/roles` permits `student, admin` only (`403` for `placement_officer`).
+  - `GET /models` (authenticated): returns active `model_registry` metadata displayed on `AdminOverviewPage`.
+- **Subphases:**
+  - [x] `10.1` Backend contract & permission audit
+  - [x] `10.2` Administrative & officer summary dashboard (`AdminOverviewPage`, `AdminSummaryCards`, `GET /admin/summary`, `GET /models`)
+  - [x] `10.3` Admin user & role management (`AdminUsersPage`, `UsersManagementTable`, `ConfirmDialog`, self-edit guard)
+  - [x] `10.4` Placement officer workspace (`ConsentedStudentsPage`, `ConsentedStudentsList` strictly `placement_officer`-only, plus Phase 2/3/8/9 verification, what-if, talent, scheduler reuse)
+  - [x] `10.5` Skill graph & career roles CRUD (`SkillGraphAdminPage`, `SkillNodesManager`, `SkillEdgesManager`, `CareerRolesManager`)
+  - [x] `10.6` Routing, navigation & strict role guards (`App.jsx`, `AppShell.jsx`, `DashboardPage.jsx`)
+  - [x] `10.7` Integration testing & acceptance (Zod/helper suite, `oxlint`, `vite build`, static safety scan, FastAPI `TestClient`)
+- **Verification completed:**
+  - Inspected `admin.py`, `schemas/admin.py`, `admin_service.py`, `prediction_repo.py`, `profile_repo.py`, `skill_repo.py`, `models.py`, `schema.sql`, and runtime OpenAPI schemas.
+  - `npx oxlint .` passed with 0 errors and 0 Phase 10 warnings.
+  - `npm run build` (`vite build`) passed cleanly.
+  - Node Zod & helper assertions passed (`ASSIGNABLE_USER_ROLES`, `roleUpdateSchema`, `skillNodeCreateFormSchema`, `toSkillNodeCreatePayload`, `skillNodeUpdateFormSchema`, `toSkillNodeUpdatePayload`, `skillEdgeCreateSchema`, `careerRoleCreateFormSchema`, `toCareerRoleCreatePayload`, `careerRoleUpdateFormSchema`, `toCareerRoleUpdatePayload`, `flattenGroupedSkills`).
+  - Static safety grep confirmed zero `.from(`, `localStorage`, `sessionStorage`, or `dangerouslySetInnerHTML` usage across `src/features/admin/`.
+  - FastAPI `TestClient` verified all 12 `/admin/*` endpoints return `401` unauthenticated, `GET /admin/students` returns `403` for `admin`, `PATCH /admin/users/{self}/role` returns `422`, `GET /admin/users` and `PATCH /admin/users/{other}/role` return `403` for `placement_officer`, and `GET /admin/summary` returns `403` for `student`.
+- **Known issues / remaining work:** Live authenticated browser E2E testing against Supabase (`profiles`, `predictions`, `skill_nodes`, `skill_edges`, `career_roles`, `audit_log`) remains pending in a connected runtime.
+
+---
+
 ## API Integration Record
 
 | Feature | Method | Endpoint | Contract verified | Integrated | Tested |
@@ -518,6 +577,42 @@
 | Compare selected candidates | POST | `/jobs/{job_id}/compare-candidates` | Yes (`CompareCandidatesRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
 | Export applicants CSV | GET | `/jobs/{job_id}/export` | Yes (owner or admin) | Yes (`text/csv` Blob) | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
 
+### Phase 9 Endpoints
+
+| Feature | Method | Endpoint | Request contract verified | Response verified | Integrated | Tested |
+|---|---|---|---|---|---|---|
+| Verified talent directory | GET | `/companies/talent-directory` (`q`) | Yes (authenticated) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Solve interview schedule | POST | `/scheduler/solve` | Yes (`ScheduleSolveRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401/200/403 TestClient |
+| Save interview schedule | POST | `/scheduler/schedules` | Yes (`ScheduleSaveRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| List saved schedules | GET | `/scheduler/schedules` | Yes (recruiter/officer/hr/admin) | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Start/get conversation | POST | `/messaging/conversations` | Yes (`StartConversationRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| List conversations | GET | `/messaging/conversations` | Yes (participant) | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| List conversation messages | GET | `/messaging/conversations/{conv_id}/messages` | Yes (participant) | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Send message | POST | `/messaging/conversations/{conv_id}/messages` | Yes (`SendMessageRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Mark conversation read | POST | `/messaging/conversations/{conv_id}/read` | Yes (participant) | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Unread message count | GET | `/messaging/unread-count` | Yes (authenticated) | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| List notifications | GET | `/notifications` | Yes (authenticated) | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Mark notification read | PATCH | `/notifications/{notification_id}/read` | Yes (owner) | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Mark all notifications read | POST | `/notifications/read-all` | Yes (authenticated) | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+
+### Phase 10 Endpoints
+
+| Feature | Method | Endpoint | Request contract verified | Response verified | Integrated | Tested |
+|---|---|---|---|---|---|---|
+| Admin/officer prediction summary | GET | `/admin/summary` | Yes (`placement_officer`, `admin`) | Yes | Yes | Static/OpenAPI + 401/403 TestClient (live auth pending) |
+| Consented student placements | GET | `/admin/students` (`page`, `page_size`) | Yes (`placement_officer` only) | Yes | Yes | Static/OpenAPI + 401/403 TestClient (live auth pending) |
+| List platform users | GET | `/admin/users` (`page`, `page_size`) | Yes (`admin` only) | Yes | Yes | Static/OpenAPI + 401/403 TestClient (live auth pending) |
+| Update user role | PATCH | `/admin/users/{user_id}/role` | Yes (`RoleUpdateRequest`) | Yes | Yes | Static/OpenAPI + Zod + 401/403/422 TestClient |
+| Create skill node | POST | `/admin/skills` | Yes (`SkillNodeCreate`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Update skill node | PATCH | `/admin/skills/{skill_id}` | Yes (`SkillNodeUpdate`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Delete skill node | DELETE | `/admin/skills/{skill_id}` | Yes (`placement_officer`, `admin`) | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Create skill edge | POST | `/admin/skill-edges` | Yes (`SkillEdgeCreate`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Delete skill edge | DELETE | `/admin/skill-edges/{edge_id}` | Yes (`placement_officer`, `admin`) | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| Create career role | POST | `/admin/roles` | Yes (`CareerRoleCreate`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Update career role | PATCH | `/admin/roles/{role_id}` | Yes (`CareerRoleUpdate`) | Yes | Yes | Static/OpenAPI + Zod + 401 TestClient (live auth pending) |
+| Delete career role | DELETE | `/admin/roles/{role_id}` | Yes (`placement_officer`, `admin`) | Yes | Yes | Static/OpenAPI + 401 TestClient (live auth pending) |
+| List active ML models | GET | `/models` | Yes (authenticated) | Yes | Yes | Static/OpenAPI + 401 TestClient (integrated on summary) |
+
 ---
 
 ## Architecture Decisions
@@ -543,6 +638,11 @@
 - **Phase 8 Recruiter role & ownership boundaries:** Frontend `RequireRole` and sidebar navigation align with backend `require_roles("recruiter", "placement_officer", "hr_demo", "admin")`. `filterRecruiterJobs` narrows `GET /jobs` by `job.recruiter_id === user.id` for non-admin users while keeping backend ownership checks (`403`) authoritative.
 - **Phase 8 AI job draft & bulk action safety:** `JobDescriptionDraftPanel` renders generated drafts separately and copies into the form only on explicit click (`Use Draft in Description`). Bulk status updates enforce 1–50 selections and require `ConfirmDialog` confirmation before submitting `PATCH /jobs/applications/bulk-status`.
 - **Phase 8 Applicant pipeline routing without global or single-application endpoints:** Because the backend exposes `GET /jobs/{job_id}/applications` (per job) and has no global `/jobs/applications` or single `GET /jobs/applications/{application_id}` endpoint, applicant review uses `/app/recruiter/jobs/:jobId/applicants` and `/app/recruiter/jobs/:jobId/applicants/:applicationId`, ensuring refresh safety and displaying only `student_id`, `id`, ATS scores, skills, cover letter, and resume text without inventing candidate names or emails.
+- **Phase 9 Talent directory privacy boundary:** `GET /companies/talent-directory` is open to all authenticated users and returns only approved university verification summaries (`student_id`, `full_name`, `university_name`, `degree`, `batch_year`, `cgpa`, `verified_badges`). No candidate profile drill-down page was fabricated because no candidate-detail endpoint exists.
+- **Phase 9 CSP Scheduler isolation:** All schedule solving executes via `POST /scheduler/solve` on the backend; saved schedules require explicit review and save (`POST /scheduler/schedules`), and `/app/scheduler` is restricted to `["recruiter", "placement_officer", "hr_demo", "admin"]`.
+- **Phase 9 Request-based messaging & notifications:** Messaging and notifications use TanStack Query fetches + explicit refresh/mutation invalidation (no WebSockets or polling timers fabricated), keeping message bodies out of URLs and browser storage, and launching threads from `application_id` via `StartConversationButton`.
+- **Phase 10 Exact split between `admin` and `placement_officer` endpoints:** Verified from `app/api/v1/admin.py` that `GET /admin/students` permits `placement_officer` only, `GET /admin/users` and `PATCH /admin/users/{user_id}/role` permit `admin` only, while `GET /admin/summary` and `/admin/skills`, `/admin/skill-edges`, `/admin/roles` CRUD permit both `placement_officer` and `admin`. Frontend `RequireRole` guards and `AppShell.jsx` links match these exact permissions.
+- **Phase 10 Unsupported read endpoints & schema constraints:** Because no `GET /admin/audit-log` or `GET /admin/skill-edges` endpoint exists, no fake audit-log page is created and `SkillEdgesManager` manages session-created edges plus UUID deletion. Similarly, `RoleUpdateRequest` accepts `["student", "placement_officer", "hr_demo", "admin"]` (excluding `"recruiter"`), enforced in `roleUpdateSchema`, and `CareerRolesManager` gates `GET /career-path/roles` to `role === "admin"` because that endpoint restricts access to `student, admin`.
 
 ---
 
@@ -558,4 +658,6 @@
 - **Assessment quiz resume & explanations:** `POST /assessments/start` returns no server session ID and `POST /assessments/submit` returns aggregate score/pass status without per-question explanations; the UI handles refresh cleanly via topic restart and renders only backend-returned result fields.
 - **Backend job listing, deletion, and edit-field limits:** `GET /jobs` filters `status == "active"`, so paused/closed recruiter jobs are not listed on `RecruiterJobsPage` (direct job ID URLs still work via `GET /jobs/{job_id}`). No `DELETE /jobs/{job_id}` endpoint exists, and `JobUpdateRequest` does not accept `company_name`, `job_type`, `remote_type`, `min_salary`, or `max_salary` (shown read-only in edit mode).
 - **Applicant identity fields & single-application endpoint:** `GET /jobs/{job_id}/applications` returns `student_id` and `id` without joining `profiles` for candidate name or email, and no global `/jobs/applications` or single `GET /jobs/applications/{application_id}` endpoint exists; UI renders `student_id`/`id` faithfully without fabrication.
-- **Live Supabase end-to-end verification pending:** Phase 2, Phase 3, Phase 4, Phase 5, Phase 6, Phase 7, and Phase 8 live authenticated browser E2E checks against Supabase DB remain pending in a live connected browser session; static build, `oxlint`, Zod schema/boundary assertions, OpenAPI verification, and FastAPI `TestClient` checks passed.
+- **Backend `RoleUpdateRequest` omits `"recruiter"` & no user create/delete endpoints:** `RoleUpdateRequest.role` permits `student`, `placement_officer`, `hr_demo`, `admin`; `"recruiter"` cannot be assigned via `PATCH /admin/users/{user_id}/role`, and no admin user creation, deletion, or email search endpoint exists.
+- **No `GET` endpoint for `skill_edges` or `audit_log`, and `GET /career-path/roles` excludes `placement_officer`:** `SkillEdgesManager` supports edge creation and UUID/session deletion without fabricating a full edge list, `CareerRolesManager` gates active role listing to `admin` while still allowing `placement_officer` to create/manage session roles, and no audit-log browser screen is invented.
+- **Live Supabase end-to-end verification pending:** Phase 2, Phase 3, Phase 4, Phase 5, Phase 6, Phase 7, Phase 8, Phase 9, and Phase 10 live authenticated browser E2E checks against Supabase DB remain pending in a live connected browser session; static build, `oxlint`, Zod schema/boundary assertions, OpenAPI verification, and FastAPI `TestClient` checks passed.

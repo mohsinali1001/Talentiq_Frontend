@@ -1,14 +1,16 @@
 import { useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   Award,
   BadgeCheck,
   BarChart3,
+  Bell,
   BookOpen,
   Bookmark,
   Bot,
   Briefcase,
   Building2,
+  CalendarDays,
   ClipboardCheck,
   ClipboardList,
   Compass,
@@ -21,6 +23,7 @@ import {
   LineChart,
   LogOut,
   Menu,
+  MessageSquare,
   Mic,
   ShieldCheck,
   SlidersHorizontal,
@@ -30,6 +33,8 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "../providers/AuthProvider";
+import { useUnreadMessageCountQuery } from "../../features/messaging/hooks/useMessaging";
+import { useNotificationsQuery } from "../../features/notifications/hooks/useNotifications";
 import { formatRoleLabel } from "../../lib/utils/formatters";
 
 const NAV_ITEMS = [
@@ -138,6 +143,24 @@ const NAV_ITEMS = [
     roles: null,
   },
   {
+    to: "/app/talent",
+    label: "Talent Directory",
+    icon: GraduationCap,
+    roles: null,
+  },
+  {
+    to: "/app/messages",
+    label: "Messages",
+    icon: MessageSquare,
+    roles: null,
+  },
+  {
+    to: "/app/notifications",
+    label: "Notifications",
+    icon: Bell,
+    roles: null,
+  },
+  {
     to: "/app/recruiter/dashboard",
     label: "Recruiter Overview",
     icon: Users,
@@ -160,6 +183,12 @@ const NAV_ITEMS = [
     to: "/app/recruiter/company",
     label: "My Company",
     icon: Building2,
+    roles: ["recruiter", "placement_officer", "hr_demo", "admin"],
+  },
+  {
+    to: "/app/scheduler",
+    label: "Interview Scheduler",
+    icon: CalendarDays,
     roles: ["recruiter", "placement_officer", "hr_demo", "admin"],
   },
   {
@@ -187,6 +216,30 @@ const NAV_ITEMS = [
     icon: BadgeCheck,
     roles: ["student", "admin"],
     end: true,
+  },
+  {
+    to: "/app/admin/summary",
+    label: "Admin & Officer Summary",
+    icon: BarChart3,
+    roles: ["placement_officer", "admin"],
+  },
+  {
+    to: "/app/officer/students",
+    label: "Consented Students",
+    icon: GraduationCap,
+    roles: ["placement_officer"],
+  },
+  {
+    to: "/app/admin/users",
+    label: "User Management",
+    icon: Users,
+    roles: ["admin"],
+  },
+  {
+    to: "/app/admin/skills",
+    label: "Skill Graph & Roles",
+    icon: Award,
+    roles: ["placement_officer", "admin"],
   },
   {
     to: "/app/verification/review",
@@ -228,6 +281,19 @@ export default function AppShell() {
   const navigate = useNavigate();
   const { profile, role, logout } = useAuth();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  const unreadMessagesQuery = useUnreadMessageCountQuery({
+    staleTime: 30_000,
+  });
+  const notificationsQuery = useNotificationsQuery({
+    staleTime: 30_000,
+  });
+  const unreadMessagesCount =
+    typeof unreadMessagesQuery.data === "number" ? unreadMessagesQuery.data : 0;
+  const unreadNotificationsCount =
+    typeof notificationsQuery.data?.unread_count === "number"
+      ? notificationsQuery.data.unread_count
+      : 0;
 
   const visibleNavItems = NAV_ITEMS.filter(
     (item) => !item.roles || (role && item.roles.includes(role)),
@@ -325,6 +391,34 @@ export default function AppShell() {
             </div>
 
             <div className="flex items-center gap-3">
+              <Link
+                to="/app/messages"
+                aria-label="Messages"
+                className="relative rounded-lg border border-slate-200 bg-white p-2 text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+              >
+                <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                {unreadMessagesCount > 0 && (
+                  <span className="absolute -right-1.5 -top-1.5 inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-bold text-white">
+                    {unreadMessagesCount > 99 ? "99+" : unreadMessagesCount}
+                  </span>
+                )}
+              </Link>
+
+              <Link
+                to="/app/notifications"
+                aria-label="Notifications"
+                className="relative rounded-lg border border-slate-200 bg-white p-2 text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+              >
+                <Bell className="h-4 w-4" aria-hidden="true" />
+                {unreadNotificationsCount > 0 && (
+                  <span className="absolute -right-1.5 -top-1.5 inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-bold text-white">
+                    {unreadNotificationsCount > 99
+                      ? "99+"
+                      : unreadNotificationsCount}
+                  </span>
+                )}
+              </Link>
+
               <span className="hidden text-sm font-medium text-slate-700 sm:inline">
                 {profile?.full_name || "User"}
               </span>

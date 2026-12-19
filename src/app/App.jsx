@@ -33,6 +33,14 @@ import RecruiterJobCreatePage from "../features/recruiter/pages/RecruiterJobCrea
 import RecruiterJobEditPage from "../features/recruiter/pages/RecruiterJobEditPage";
 import RecruiterJobApplicantsPage from "../features/recruiter/pages/RecruiterJobApplicantsPage";
 import RecruiterApplicantDetailPage from "../features/recruiter/pages/RecruiterApplicantDetailPage";
+import TalentDirectoryPage from "../features/talent/pages/TalentDirectoryPage";
+import SchedulerPage from "../features/scheduling/pages/SchedulerPage";
+import MessagingPage from "../features/messaging/pages/MessagingPage";
+import NotificationsPage from "../features/notifications/pages/NotificationsPage";
+import AdminOverviewPage from "../features/admin/pages/AdminOverviewPage";
+import ConsentedStudentsPage from "../features/admin/pages/ConsentedStudentsPage";
+import AdminUsersPage from "../features/admin/pages/AdminUsersPage";
+import SkillGraphAdminPage from "../features/admin/pages/SkillGraphAdminPage";
 import PersonalProfilePage from "../features/profile/pages/PersonalProfilePage";
 import AcademicProfilePage from "../features/profile/pages/AcademicProfilePage";
 import SkillsPage from "../features/skills/pages/SkillsPage";
@@ -156,6 +164,10 @@ export default function App() {
             <Route path="/app/jobs" element={<JobBoardPage />} />
             <Route path="/app/jobs/:jobId" element={<JobDetailsPage />} />
             <Route path="/app/companies" element={<CompanyDirectoryPage />} />
+            <Route path="/app/talent" element={<TalentDirectoryPage />} />
+            <Route path="/app/messages" element={<MessagingPage />} />
+            <Route path="/app/messages/:convId" element={<MessagingPage />} />
+            <Route path="/app/notifications" element={<NotificationsPage />} />
 
             <Route element={<RequireRole allowedRoles={["student"]} />}>
               <Route
@@ -270,6 +282,7 @@ export default function App() {
                 path="/app/recruiter/jobs/:jobId/applicants/:applicationId"
                 element={<RecruiterApplicantDetailPage />}
               />
+              <Route path="/app/scheduler" element={<SchedulerPage />} />
             </Route>
 
             <Route
@@ -278,9 +291,30 @@ export default function App() {
               }
             >
               <Route
+                path="/app/admin/summary"
+                element={<AdminOverviewPage />}
+              />
+              <Route
+                path="/app/admin/skills"
+                element={<SkillGraphAdminPage />}
+              />
+              <Route
                 path="/app/verification/review"
                 element={<VerificationReviewPage />}
               />
+            </Route>
+
+            <Route
+              element={<RequireRole allowedRoles={["placement_officer"]} />}
+            >
+              <Route
+                path="/app/officer/students"
+                element={<ConsentedStudentsPage />}
+              />
+            </Route>
+
+            <Route element={<RequireRole allowedRoles={["admin"]} />}>
+              <Route path="/app/admin/users" element={<AdminUsersPage />} />
             </Route>
           </Route>
         </Route>

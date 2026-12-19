@@ -9,6 +9,7 @@ import { FormCardSkeleton } from "../../../components/ui/Skeleton";
 import { formatDateTime } from "../../../lib/utils/formatters";
 import JobApplicationStatus from "../../jobs/components/JobApplicationStatus";
 import { useJobDetailQuery } from "../../jobs/hooks/useJobs";
+import StartConversationButton from "../../messaging/components/StartConversationButton";
 import ApplicantStatusForm from "../components/ApplicantStatusForm";
 import { useJobApplicantsQuery } from "../hooks/useRecruiter";
 import { AI_TIER_META } from "../schemas/recruiter.schema";
@@ -50,14 +51,22 @@ export default function RecruiterApplicantDetailPage() {
         }
         description="Inspect backend-returned ATS scoring, submitted cover letter, resume text, and record application status decisions."
         actions={
-          <Link
-            to={`/app/recruiter/jobs/${encodeURIComponent(jobId || "")}/applicants`}
-          >
-            <Button variant="secondary" size="sm">
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Back to Applicant Pipeline
-            </Button>
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            {application?.id && (
+              <StartConversationButton
+                applicationId={application.id}
+                label="Message Candidate"
+              />
+            )}
+            <Link
+              to={`/app/recruiter/jobs/${encodeURIComponent(jobId || "")}/applicants`}
+            >
+              <Button variant="secondary" size="sm">
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                Back to Applicant Pipeline
+              </Button>
+            </Link>
+          </div>
         }
       />
 

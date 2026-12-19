@@ -3,6 +3,7 @@ import {
   Award,
   BadgeCheck,
   BarChart3,
+  Bell,
   BookOpen,
   Bookmark,
   Bot,
@@ -13,6 +14,7 @@ import {
   GraduationCap,
   History,
   LineChart,
+  MessageSquare,
   Mic,
   ShieldCheck,
   SlidersHorizontal,
@@ -129,6 +131,18 @@ const PREP_LINKS = [
     label: "My Applications",
     note: "Submitted status tracking",
     icon: ClipboardList,
+  },
+  {
+    to: "/app/messages",
+    label: "Messages",
+    note: "Recruiter conversations",
+    icon: MessageSquare,
+  },
+  {
+    to: "/app/notifications",
+    label: "Notifications",
+    note: "Application & status updates",
+    icon: Bell,
   },
 ];
 

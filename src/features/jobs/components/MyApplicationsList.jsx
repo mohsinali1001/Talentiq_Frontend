@@ -2,6 +2,7 @@ import { ArrowRight, Building2, Calendar } from "lucide-react";
 import { Link } from "react-router-dom";
 import Card from "../../../components/ui/Card";
 import { formatDateTime } from "../../../lib/utils/formatters";
+import StartConversationButton from "../../messaging/components/StartConversationButton";
 import JobApplicationStatus from "./JobApplicationStatus";
 
 export default function MyApplicationsList({
@@ -60,15 +61,23 @@ export default function MyApplicationsList({
                 </div>
               </div>
 
-              {application.job_id && (
-                <Link
-                  to={`${detailBasePath}/${encodeURIComponent(application.job_id)}`}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                >
-                  <span>View job</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {application.id && (
+                  <StartConversationButton
+                    applicationId={application.id}
+                    label="Message Recruiter"
+                  />
+                )}
+                {application.job_id && (
+                  <Link
+                    to={`${detailBasePath}/${encodeURIComponent(application.job_id)}`}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                  >
+                    <span>View job</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                )}
+              </div>
             </div>
 
             <div className="mt-4 space-y-4">

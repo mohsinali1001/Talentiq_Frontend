@@ -3,11 +3,14 @@ import {
   ArrowRight,
   Award,
   BadgeCheck,
+  BarChart3,
+  Bell,
   BookOpen,
   Bookmark,
   Bot,
   Briefcase,
   Building2,
+  CalendarDays,
   ClipboardCheck,
   ClipboardList,
   Compass,
@@ -17,6 +20,7 @@ import {
   GraduationCap,
   History,
   LineChart,
+  MessageSquare,
   Mic,
   ShieldCheck,
   SlidersHorizontal,
@@ -150,6 +154,38 @@ const WORKSPACE_ACTIONS = [
     roles: null,
   },
   {
+    to: "/app/talent",
+    title: "Talent Directory",
+    description:
+      "Browse university-verified students, academic summaries, and earned badges.",
+    icon: GraduationCap,
+    roles: null,
+  },
+  {
+    to: "/app/messages",
+    title: "Messages",
+    description:
+      "Communicate directly within application-linked recruiter and student threads.",
+    icon: MessageSquare,
+    roles: null,
+  },
+  {
+    to: "/app/notifications",
+    title: "Notifications",
+    description:
+      "Review application updates, status transitions, and verification alerts.",
+    icon: Bell,
+    roles: null,
+  },
+  {
+    to: "/app/scheduler",
+    title: "Interview Scheduler",
+    description:
+      "Run the CSP solver to build and save conflict-free interview schedules.",
+    icon: CalendarDays,
+    roles: ["recruiter", "placement_officer", "hr_demo", "admin"],
+  },
+  {
     to: "/app/recruiter/dashboard",
     title: "Recruiter Overview",
     description:
@@ -188,6 +224,38 @@ const WORKSPACE_ACTIONS = [
       "Submit enrollment details and track academic verification status.",
     icon: BadgeCheck,
     roles: ["admin"],
+  },
+  {
+    to: "/app/admin/summary",
+    title: "Admin & Officer Summary",
+    description:
+      "Inspect prediction aggregates, outcome split, student averages, and model registry metadata.",
+    icon: BarChart3,
+    roles: ["placement_officer", "admin"],
+  },
+  {
+    to: "/app/officer/students",
+    title: "Consented Students",
+    description:
+      "Review placement predictions shared by students who enabled officer consent.",
+    icon: GraduationCap,
+    roles: ["placement_officer"],
+  },
+  {
+    to: "/app/admin/users",
+    title: "User & Role Management",
+    description:
+      "Browse registered user profiles and assign supported platform roles.",
+    icon: Users,
+    roles: ["admin"],
+  },
+  {
+    to: "/app/admin/skills",
+    title: "Skill Graph & Career Roles",
+    description:
+      "Create, edit, and delete skill nodes, prerequisite edges, and career roles.",
+    icon: Award,
+    roles: ["placement_officer", "admin"],
   },
   {
     to: "/app/verification/review",
