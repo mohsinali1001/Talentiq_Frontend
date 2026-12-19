@@ -4,19 +4,19 @@ import { ToastContext } from "./toastContext";
 
 const VARIANT_STYLES = {
   success: {
-    container: "border-emerald-200 bg-emerald-50 text-emerald-900",
+    container: "border-emerald-200/90 bg-white text-slate-900 ring-1 ring-emerald-500/15",
+    iconWrap: "bg-emerald-50 text-emerald-600",
     icon: CheckCircle2,
-    iconClass: "text-emerald-600",
   },
   error: {
-    container: "border-red-200 bg-red-50 text-red-900",
+    container: "border-red-200/90 bg-white text-slate-900 ring-1 ring-red-500/15",
+    iconWrap: "bg-red-50 text-red-600",
     icon: AlertCircle,
-    iconClass: "text-red-600",
   },
   info: {
-    container: "border-blue-200 bg-blue-50 text-blue-900",
+    container: "border-blue-200/90 bg-white text-slate-900 ring-1 ring-blue-500/15",
+    iconWrap: "bg-blue-50 text-blue-600",
     icon: Info,
-    iconClass: "text-blue-600",
   },
 };
 
@@ -63,7 +63,7 @@ export function ToastProvider({ children }) {
       <div
         aria-live="polite"
         aria-atomic="true"
-        className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0"
+        className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2.5 px-4 sm:px-0"
       >
         {toasts.map((toast) => {
           const style = VARIANT_STYLES[toast.variant] || VARIANT_STYLES.info;
@@ -72,21 +72,29 @@ export function ToastProvider({ children }) {
             <div
               key={toast.id}
               role="status"
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border p-4 shadow-md ${style.container}`}
+              className={`animate-ui-scale-in pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-lg ${style.container}`}
             >
-              <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${style.iconClass}`} />
-              <div className="min-w-0 flex-1">
+              <div
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${style.iconWrap}`}
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div className="min-w-0 flex-1 pt-0.5">
                 {toast.title && (
-                  <p className="text-sm font-semibold">{toast.title}</p>
+                  <p className="text-sm font-semibold text-slate-900">
+                    {toast.title}
+                  </p>
                 )}
                 {toast.description && (
-                  <p className="mt-0.5 text-sm opacity-90">{toast.description}</p>
+                  <p className="mt-0.5 text-xs leading-5 text-slate-600">
+                    {toast.description}
+                  </p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => dismissToast(toast.id)}
-                className="rounded-md p-1 opacity-60 transition hover:opacity-100"
+                className="rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                 aria-label="Dismiss notification"
               >
                 <X className="h-4 w-4" />

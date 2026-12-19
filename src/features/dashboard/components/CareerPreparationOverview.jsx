@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import {
+  ArrowUpRight,
   Award,
   BadgeCheck,
   BarChart3,
@@ -149,12 +150,12 @@ const PREP_LINKS = [
 export default function CareerPreparationOverview() {
   return (
     <Card className="p-6">
-      <div className="border-b border-slate-200 pb-4">
-        <h2 className="text-base font-semibold text-slate-900">
+      <div className="border-b border-slate-200/90 pb-4">
+        <h2 className="text-base font-semibold tracking-tight text-slate-900">
           Career preparation modules
         </h2>
-        <p className="mt-1 text-xs text-slate-500">
-          Quick access to your student workspace tools.
+        <p className="mt-1 text-xs leading-5 text-slate-500">
+          Quick access to all workspace tools available for your student account.
         </p>
       </div>
 
@@ -165,17 +166,23 @@ export default function CareerPreparationOverview() {
             <Link
               key={item.to}
               to={item.to}
-              className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50/50 p-3.5 transition hover:border-blue-300 hover:bg-white"
+              className="group flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5 transition duration-150 hover:border-blue-300 hover:bg-white hover:shadow-xs"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-blue-600 shadow-2xs">
-                <Icon className="h-4 w-4" aria-hidden="true" />
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200/80 bg-white text-blue-600 transition group-hover:border-blue-200 group-hover:bg-blue-50">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-slate-900">
+                    {item.label}
+                  </p>
+                  <p className="truncate text-xs text-slate-500">{item.note}</p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-slate-900">
-                  {item.label}
-                </p>
-                <p className="truncate text-xs text-slate-500">{item.note}</p>
-              </div>
+              <ArrowUpRight
+                className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:text-blue-600"
+                aria-hidden="true"
+              />
             </Link>
           );
         })}

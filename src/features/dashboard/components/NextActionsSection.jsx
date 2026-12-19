@@ -105,22 +105,22 @@ export default function NextActionsSection({
 
   return (
     <Card className="p-6">
-      <div className="border-b border-slate-200 pb-4">
-        <h2 className="text-base font-semibold text-slate-900">
+      <div className="border-b border-slate-200/90 pb-4">
+        <h2 className="text-base font-semibold tracking-tight text-slate-900">
           Recommended next actions
         </h2>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs leading-5 text-slate-500">
           Actionable steps derived from your current backend profile and
           readiness state.
         </p>
       </div>
 
       {backendSteps.length > 0 && (
-        <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50/70 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-blue-800">
+        <div className="mt-4 rounded-xl border border-blue-200/80 bg-blue-50/60 p-4">
+          <p className="text-xs font-semibold uppercase tracking-wider text-blue-800">
             Analytics guidance
           </p>
-          <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-blue-900">
+          <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-slate-800">
             {backendSteps.map((step) => (
               <li key={step}>{step}</li>
             ))}
@@ -132,10 +132,14 @@ export default function NextActionsSection({
         {actions.map((action) => {
           const Icon = action.icon;
           return (
-            <Link key={action.to + action.title} to={action.to} className="group block">
-              <div className="flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition group-hover:border-blue-300 group-hover:shadow-xs">
+            <Link
+              key={action.to + action.title}
+              to={action.to}
+              className="group block"
+            >
+              <div className="flex h-full flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-4 transition duration-150 group-hover:border-blue-300 group-hover:shadow-sm">
                 <div>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-blue-100 bg-blue-50/80 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <h3 className="mt-3 text-sm font-semibold text-slate-900">

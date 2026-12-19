@@ -1,9 +1,15 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { AlertCircle, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { useToast } from "../../../app/providers/toastContext";
+import Button from "../../../components/ui/Button";
 import { requestPasswordReset } from "../api/auth.api";
 
+const INPUT_CLASS =
+  "w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15";
+
 export default function ForgotPasswordPage() {
+  const toast = useToast();
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -13,22 +19,31 @@ export default function ForgotPasswordPage() {
     event.preventDefault();
     setError("");
     setMessage("");
+
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      setError("Please enter your account email address.");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
       const result = await requestPasswordReset({
-        email: email.trim(),
+        email: cleanEmail,
       });
 
-      setMessage(
+      const resolvedMessage =
         result.message ||
-          "If an account with that email exists, a password reset link has been sent.",
-      );
+        "If an account with that email exists, a password reset link has been sent.";
+      setMessage(resolvedMessage);
+      toast.info("Reset request submitted", resolvedMessage);
     } catch (requestError) {
-      setError(
+      const resolvedError =
         requestError.normalized?.message ||
-          "Unable to process your request. Please try again.",
-      );
+        "Unable to process your request. Please try again.";
+      setError(resolvedError);
+      toast.error("Reset request failed", resolvedError);
     } finally {
       setIsSubmitting(false);
     }
@@ -38,55 +53,76 @@ export default function ForgotPasswordPage() {
     <div>
       <Link
         to="/login"
-        className="mb-8 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-900"
+        className="mb-6 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition hover:text-slate-900"
       >
-        <span aria-hidden="true">←</span>
+        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
         Back to sign in
       </Link>
 
-      <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
-        Reset your password
-      </h1>
-      <p className="mt-2 text-sm leading-6 text-slate-500">
-        Enter your account email address. If an account exists, you will
-        receive a password reset link.
-      </p>
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
+          Password Recovery
+        </p>
+        <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900">
+          Reset your password
+        </h1>
+        <p className="mt-1.5 text-sm leading-6 text-slate-500">
+          Enter your account email address. If an account exists, you will
+          receive a password reset link.
+        </p>
+      </div>
 
       {error && (
-        <div className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
+        <div
+          role="alert"
+          className="mt-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50/90 px-3.5 py-3 text-sm text-red-700"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
         </div>
       )}
 
       {message && (
-        <div className="mt-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-          {message}
+        <div
+          role="status"
+          className="mt-5 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/90 px-3.5 py-3 text-sm text-emerald-800"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{message}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">
+          <label
+            htmlFor="forgot-email"
+            className="mb-1.5 block text-sm font-medium text-slate-700"
+          >
             Email address
           </label>
           <input
+            id="forgot-email"
             type="email"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setError("");
+            }}
             required
             autoComplete="email"
             placeholder="you@example.com"
-            className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            className={INPUT_CLASS}
           />
         </div>
 
-        <button
+        <Button
           type="submit"
-          disabled={isSubmitting}
-          className="w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+          size="lg"
+          isLoading={isSubmitting}
+          className="w-full"
         >
           {isSubmitting ? "Sending..." : "Send reset link"}
-        </button>
+        </Button>
       </form>
     </div>
   );

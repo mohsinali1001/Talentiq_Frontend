@@ -49,70 +49,31 @@ import VerificationReviewPage from "../features/verification/pages/VerificationR
 import RequireAuth from "./guards/RequireAuth";
 import RequireRole from "./guards/RequireRole";
 import GuestOnly from "./guards/GuestOnly";
+import ScrollToTop from "./components/ScrollToTop";
 import AppShell from "./layouts/AppShell";
 import PublicLayout from "./layouts/PublicLayout";
-
-function HomePage() {
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f7f8fa] px-6">
-      <div className="w-full max-w-xl text-center">
-        <img
-          src="/brand/talentiq-logo.png"
-          alt="TalentIQ"
-          className="mx-auto mb-8 h-30 w-auto object-contain"
-        />
-
-        <h1 className="text-4xl font-semibold tracking-tight text-slate-900">
-          Build your career with intelligence.
-        </h1>
-
-        <p className="mx-auto mt-4 max-w-md leading-7 text-slate-500">
-          Evaluate your skills, understand your career readiness, and plan
-          your next professional step.
-        </p>
-
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link
-            to="/login"
-            className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700"
-          >
-            Sign in
-          </Link>
-
-          <Link
-            to="/register"
-            className="rounded-lg border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            Create account
-          </Link>
-
-          <Link
-            to="/assessments/topics"
-            className="rounded-lg border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            Skill assessments
-          </Link>
-
-          <Link
-            to="/jobs"
-            className="rounded-lg border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            Browse jobs
-          </Link>
-        </div>
-      </div>
-    </main>
-  );
-}
+import LandingPage from "../features/landing/LandingPage";
 
 function NotFoundPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[#f7f8fa] px-6 text-center">
-      <h1 className="text-5xl font-semibold text-slate-900">404</h1>
-      <p className="mt-3 text-slate-500">The page you requested was not found.</p>
-      <Link to="/" className="mt-6 font-medium text-blue-600 hover:text-blue-700">
-        Return home
-      </Link>
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#f8fafc] px-6 text-center">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200/90 bg-white p-8 shadow-xs">
+        <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
+          Error 404
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
+          Page not found
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-slate-500">
+          The page you requested does not exist or may have moved.
+        </p>
+        <Link
+          to="/"
+          className="mt-6 inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+        >
+          Return home
+        </Link>
+      </div>
     </main>
   );
 }
@@ -120,8 +81,9 @@ function NotFoundPage() {
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<LandingPage />} />
 
         <Route element={<PublicLayout />}>
           <Route

@@ -31,29 +31,36 @@ export default function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
+      onClick={(event) => {
+        if (event.target === event.currentTarget && !isLoading) {
+          onCancel?.();
+        }
+      }}
     >
-      <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
+      <div className="animate-ui-scale-in w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2
               id="confirm-dialog-title"
-              className="text-lg font-semibold text-slate-900"
+              className="text-lg font-semibold tracking-tight text-slate-900"
             >
               {title}
             </h2>
             {description && (
-              <p className="mt-1.5 text-sm text-slate-600">{description}</p>
+              <p className="mt-1.5 text-sm leading-6 text-slate-600">
+                {description}
+              </p>
             )}
           </div>
           <button
             type="button"
             disabled={isLoading}
             onClick={onCancel}
-            className="rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50"
             aria-label="Close dialog"
           >
             <X className="h-4 w-4" />
@@ -62,7 +69,7 @@ export default function ConfirmDialog({
 
         {children && <div className="mt-4">{children}</div>}
 
-        <div className="mt-6 flex flex-wrap justify-end gap-3">
+        <div className="mt-6 flex flex-wrap justify-end gap-2.5">
           <Button
             variant="secondary"
             disabled={isLoading}

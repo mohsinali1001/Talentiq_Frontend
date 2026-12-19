@@ -1,10 +1,16 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { AlertCircle, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../../../app/providers/AuthProvider";
+import { useToast } from "../../../app/providers/toastContext";
+import Button from "../../../components/ui/Button";
+
+const INPUT_CLASS =
+  "w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const toast = useToast();
   const { register } = useAuth();
 
   const [form, setForm] = useState({
@@ -13,6 +19,8 @@ export default function RegisterPage() {
     password: "",
     confirmPassword: "",
   });
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -31,13 +39,18 @@ export default function RegisterPage() {
     setError("");
     setMessage("");
 
-    if (form.password !== form.confirmPassword) {
-      setError("Passwords do not match.");
+    if (form.full_name.trim().length < 2) {
+      setError("Full name must contain at least 2 characters.");
       return;
     }
 
     if (form.password.length < 8) {
       setError("Password must contain at least 8 characters.");
+      return;
+    }
+
+    if (form.password !== form.confirmPassword) {
+      setError("Passwords do not match.");
       return;
     }
 
@@ -52,18 +65,21 @@ export default function RegisterPage() {
       });
 
       if (result.access_token && result.refresh_token) {
+        toast.success("Account created", "Welcome to TalentIQ.");
         navigate("/dashboard", { replace: true });
       } else {
-        setMessage(
-          "Your account has been created. Check your email to verify your account before signing in.",
-        );
+        const confirmationText =
+          "Your account has been created. Check your email to verify your account before signing in.";
+        setMessage(confirmationText);
+        toast.info("Verify your email", confirmationText);
       }
     } catch (requestError) {
-      setError(
+      const resolvedError =
         requestError.normalized?.message ||
-          requestError.message ||
-          "Registration failed. Please try again.",
-      );
+        requestError.message ||
+        "Registration failed. Please try again.";
+      setError(resolvedError);
+      toast.error("Registration failed", resolvedError);
     } finally {
       setIsSubmitting(false);
     }
@@ -71,31 +87,48 @@ export default function RegisterPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
-        Create your account
-      </h1>
-      <p className="mt-2 text-sm text-slate-500">
-        Get started with your TalentIQ career profile.
-      </p>
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
+          Get Started
+        </p>
+        <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900">
+          Create your account
+        </h1>
+        <p className="mt-1.5 text-sm leading-6 text-slate-500">
+          Set up your student profile to track readiness, skills, and opportunities.
+        </p>
+      </div>
 
       {error && (
-        <div className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
+        <div
+          role="alert"
+          className="mt-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50/90 px-3.5 py-3 text-sm text-red-700"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
         </div>
       )}
 
       {message && (
-        <div className="mt-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-          {message}
+        <div
+          role="status"
+          className="mt-5 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/90 px-3.5 py-3 text-sm text-emerald-800"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{message}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">
+          <label
+            htmlFor="register-full-name"
+            className="mb-1.5 block text-sm font-medium text-slate-700"
+          >
             Full name
           </label>
           <input
+            id="register-full-name"
             type="text"
             name="full_name"
             value={form.full_name}
@@ -105,15 +138,19 @@ export default function RegisterPage() {
             maxLength={100}
             autoComplete="name"
             placeholder="Your full name"
-            className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            className={INPUT_CLASS}
           />
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">
+          <label
+            htmlFor="register-email"
+            className="mb-1.5 block text-sm font-medium text-slate-700"
+          >
             Email address
           </label>
           <input
+            id="register-email"
             type="email"
             name="email"
             value={form.email}
@@ -121,54 +158,87 @@ export default function RegisterPage() {
             required
             autoComplete="email"
             placeholder="you@example.com"
-            className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            className={INPUT_CLASS}
           />
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">
+          <label
+            htmlFor="register-password"
+            className="mb-1.5 block text-sm font-medium text-slate-700"
+          >
             Password
           </label>
-          <input
-            type="password"
-            name="password"
-            value={form.password}
-            onChange={handleChange}
-            required
-            minLength={8}
-            maxLength={128}
-            autoComplete="new-password"
-            placeholder="At least 8 characters"
-            className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          />
+          <div className="relative">
+            <input
+              id="register-password"
+              type={showPassword ? "text" : "password"}
+              name="password"
+              value={form.password}
+              onChange={handleChange}
+              required
+              minLength={8}
+              maxLength={128}
+              autoComplete="new-password"
+              placeholder="At least 8 characters"
+              className={`${INPUT_CLASS} pr-11`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((value) => !value)}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">
+          <label
+            htmlFor="register-confirm-password"
+            className="mb-1.5 block text-sm font-medium text-slate-700"
+          >
             Confirm password
           </label>
-          <input
-            type="password"
-            name="confirmPassword"
-            value={form.confirmPassword}
-            onChange={handleChange}
-            required
-            autoComplete="new-password"
-            placeholder="Re-enter your password"
-            className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          />
+          <div className="relative">
+            <input
+              id="register-confirm-password"
+              type={showConfirmPassword ? "text" : "password"}
+              name="confirmPassword"
+              value={form.confirmPassword}
+              onChange={handleChange}
+              required
+              autoComplete="new-password"
+              placeholder="Re-enter your password"
+              className={`${INPUT_CLASS} pr-11`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword((value) => !value)}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              aria-label={
+                showConfirmPassword
+                  ? "Hide confirm password"
+                  : "Show confirm password"
+              }
+            >
+              {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
         </div>
 
-        <button
+        <Button
           type="submit"
-          disabled={isSubmitting}
-          className="w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+          size="lg"
+          isLoading={isSubmitting}
+          className="mt-2 w-full"
         >
           {isSubmitting ? "Creating account..." : "Create account"}
-        </button>
+        </Button>
       </form>
 
-      <p className="mt-7 text-center text-sm text-slate-500">
+      <p className="mt-6 border-t border-slate-200/80 pt-5 text-center text-sm text-slate-500">
         Already have an account?{" "}
         <Link
           to="/login"

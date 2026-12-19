@@ -92,3 +92,30 @@ test("Route and asset integrity: all AppShell navigation items resolve to define
     }
   }
 });
+
+test("UI shell integrity: ScrollToTop, LandingPage, collapsible sidebar, and role-filtered CommandPalette are wired", () => {
+  const appSource = fs.readFileSync(path.join(SRC_ROOT, "app", "App.jsx"), "utf8");
+  const appShellSource = fs.readFileSync(
+    path.join(SRC_ROOT, "app", "layouts", "AppShell.jsx"),
+    "utf8",
+  );
+
+  assert.equal(
+    /<ScrollToTop\s*\/>/.test(appSource),
+    true,
+    "App.jsx must render ScrollToTop inside BrowserRouter",
+  );
+  assert.equal(
+    /<Route\s+path="\/"\s+element=\{<LandingPage\s*\/>\}\s*\/>/.test(appSource),
+    true,
+    "App.jsx must mount LandingPage on /",
+  );
+  assert.equal(
+    appShellSource.includes("sidebar-scroll") &&
+      appShellSource.includes("sidebarCollapsed") &&
+      appShellSource.includes("<CommandPalette") &&
+      appShellSource.includes("items={visibleNavItems}"),
+    true,
+    "AppShell.jsx must include independent sidebar scroll, collapse toggle, and role-filtered CommandPalette",
+  );
+});

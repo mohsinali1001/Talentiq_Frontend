@@ -8,15 +8,15 @@ function MetricBar({ label, value }) {
   const clamped = numeric === null ? 0 : Math.max(0, Math.min(100, numeric));
 
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between text-xs">
+    <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5">
+      <div className="flex items-center justify-between gap-2 text-xs">
         <span className="font-medium text-slate-700">{label}</span>
-        <span className="font-semibold text-slate-900">
+        <span className="font-semibold tabular-nums text-slate-900">
           {numeric === null ? "Unavailable" : `${numeric}%`}
         </span>
       </div>
       <div
-        className="h-2 w-full overflow-hidden rounded-full bg-slate-100"
+        className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-200/80"
         role="progressbar"
         aria-label={label}
         aria-valuenow={numeric ?? 0}
@@ -24,7 +24,7 @@ function MetricBar({ label, value }) {
         aria-valuemax={100}
       >
         <div
-          className="h-full rounded-full bg-blue-600 transition-all"
+          className="h-full rounded-full bg-blue-600 transition-all duration-300"
           style={{ width: `${clamped}%` }}
         />
       </div>
@@ -56,7 +56,7 @@ export default function ReadinessOverview({
   if (!readiness) {
     return (
       <Card className="p-6">
-        <h2 className="text-base font-semibold text-slate-900">
+        <h2 className="text-base font-semibold tracking-tight text-slate-900">
           Career readiness overview
         </h2>
         <p className="mt-2 text-sm text-slate-500">
@@ -71,23 +71,27 @@ export default function ReadinessOverview({
 
   return (
     <Card className="p-6">
-      <div className="flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-slate-200/90 pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-blue-600" aria-hidden="true" />
-            <h2 className="text-base font-semibold text-slate-900">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+              <Activity className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <h2 className="text-base font-semibold tracking-tight text-slate-900">
               Career readiness overview
             </h2>
           </div>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs leading-5 text-slate-500">
             Official readiness index and breakdown returned by TalentIQ
             analytics.
           </p>
         </div>
 
-        <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-left sm:text-right">
-          <p className="text-xs font-medium text-blue-700">Readiness Index</p>
-          <p className="text-2xl font-semibold text-blue-900">
+        <div className="rounded-xl border border-teal-200/90 bg-teal-50/70 px-4 py-2.5 text-left sm:text-right">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-teal-800">
+            Readiness Index
+          </p>
+          <p className="mt-0.5 text-2xl font-semibold tabular-nums tracking-tight text-slate-900">
             {typeof readiness.readiness_index === "number"
               ? `${readiness.readiness_index}%`
               : "Unavailable"}
@@ -95,7 +99,7 @@ export default function ReadinessOverview({
         </div>
       </div>
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+      <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
         <MetricBar
           label="Academic profile completeness"
           value={components.profile_completeness}
@@ -114,24 +118,26 @@ export default function ReadinessOverview({
         />
       </div>
 
-      <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-slate-200 pt-5 text-center">
-        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-          <dt className="text-xs text-slate-500">Recorded skills</dt>
-          <dd className="mt-1 text-lg font-semibold text-slate-900">
+      <dl className="mt-5 grid grid-cols-1 gap-3 border-t border-slate-200/90 pt-5 sm:grid-cols-3">
+        <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3">
+          <dt className="text-xs font-medium text-slate-500">Recorded skills</dt>
+          <dd className="mt-1 text-xl font-semibold tabular-nums tracking-tight text-slate-900">
             {typeof counts.skills === "number" ? counts.skills : "—"}
           </dd>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-          <dt className="text-xs text-slate-500">Completed interviews</dt>
-          <dd className="mt-1 text-lg font-semibold text-slate-900">
+        <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3">
+          <dt className="text-xs font-medium text-slate-500">
+            Completed interviews
+          </dt>
+          <dd className="mt-1 text-xl font-semibold tabular-nums tracking-tight text-slate-900">
             {typeof counts.completed_interviews === "number"
               ? counts.completed_interviews
               : "—"}
           </dd>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-          <dt className="text-xs text-slate-500">Job applications</dt>
-          <dd className="mt-1 text-lg font-semibold text-slate-900">
+        <div className="rounded-xl border border-slate-200/80 bg-white px-4 py-3">
+          <dt className="text-xs font-medium text-slate-500">Job applications</dt>
+          <dd className="mt-1 text-xl font-semibold tabular-nums tracking-tight text-slate-900">
             {typeof counts.applications === "number" ? counts.applications : "—"}
           </dd>
         </div>

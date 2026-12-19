@@ -9,7 +9,7 @@ export default function GuestOnly() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f7f8fa]">
+      <div className="flex min-h-screen items-center justify-center bg-[#f8fafc]">
         <p className="text-sm text-slate-500">Loading...</p>
       </div>
     );

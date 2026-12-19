@@ -295,32 +295,33 @@ export default function DashboardPage() {
   );
 
   return (
-    <div className="space-y-8">
-      <div>
-        <p className="text-sm font-medium text-blue-600">
-          {formatRoleLabel(role)}
-        </p>
+    <div className="space-y-7">
+      <Card className="p-6">
+        <div className="inline-flex items-center gap-2 rounded-full border border-teal-200/90 bg-teal-50/80 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-teal-800">
+          <span className="h-1.5 w-1.5 rounded-full bg-teal-600" aria-hidden="true" />
+          {formatRoleLabel(role)} Workspace
+        </div>
 
-        <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-slate-900">
+        <h1 className="mt-2.5 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
           Welcome, {profile?.full_name || "User"}
         </h1>
 
-        <p className="mt-2 text-slate-500">
-          Access your authorized TalentIQ workspace tools below.
+        <p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-500">
+          Access your authorized TalentIQ workspace tools and operational modules below.
         </p>
-      </div>
+      </Card>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {availableActions.map((action) => {
           const Icon = action.icon;
           return (
             <Link key={action.to} to={action.to} className="group block">
-              <Card className="flex h-full flex-col justify-between p-5 transition group-hover:border-blue-300 group-hover:shadow-sm">
+              <Card className="flex h-full flex-col justify-between p-5 transition duration-150 group-hover:border-blue-300 group-hover:shadow-sm">
                 <div>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-blue-100 bg-blue-50/80 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <h2 className="mt-4 text-base font-semibold text-slate-900">
+                  <h2 className="mt-4 text-base font-semibold tracking-tight text-slate-900">
                     {action.title}
                   </h2>
                   <p className="mt-1.5 text-sm leading-6 text-slate-500">
