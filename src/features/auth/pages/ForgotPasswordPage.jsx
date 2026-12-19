@@ -3,10 +3,11 @@ import { Link } from "react-router-dom";
 import { AlertCircle, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { useToast } from "../../../app/providers/toastContext";
 import Button from "../../../components/ui/Button";
+import { LoadingOverlay } from "../../../components/ui/Loader";
 import { requestPasswordReset } from "../api/auth.api";
 
 const INPUT_CLASS =
-  "w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15";
+  "w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/15";
 
 export default function ForgotPasswordPage() {
   const toast = useToast();
@@ -60,7 +61,7 @@ export default function ForgotPasswordPage() {
       </Link>
 
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
+        <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
           Password Recovery
         </p>
         <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900">
@@ -92,38 +93,41 @@ export default function ForgotPasswordPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        <div>
-          <label
-            htmlFor="forgot-email"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
-          >
-            Email address
-          </label>
-          <input
-            id="forgot-email"
-            type="email"
-            value={email}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              setError("");
-            }}
-            required
-            autoComplete="email"
-            placeholder="you@example.com"
-            className={INPUT_CLASS}
-          />
-        </div>
+      <LoadingOverlay active={isSubmitting} label="Sending reset link" className="mt-6">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label
+              htmlFor="forgot-email"
+              className="mb-1.5 block text-sm font-medium text-slate-700"
+            >
+              Email address
+            </label>
+            <input
+              id="forgot-email"
+              type="email"
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setError("");
+              }}
+              required
+              autoComplete="email"
+              placeholder="you@example.com"
+              className={INPUT_CLASS}
+            />
+          </div>
 
-        <Button
-          type="submit"
-          size="lg"
-          isLoading={isSubmitting}
-          className="w-full"
-        >
-          {isSubmitting ? "Sending..." : "Send reset link"}
-        </Button>
-      </form>
+          <Button
+            type="submit"
+            size="lg"
+            variant="brand"
+            isLoading={isSubmitting}
+            className="w-full"
+          >
+            {isSubmitting ? "Sending..." : "Send reset link"}
+          </Button>
+        </form>
+      </LoadingOverlay>
     </div>
   );
 }

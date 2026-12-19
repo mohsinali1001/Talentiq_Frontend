@@ -2,15 +2,17 @@ import { Link, Outlet } from "react-router-dom";
 import { useAuth } from "../providers/AuthProvider";
 import ErrorState from "../../components/ui/ErrorState";
 import Button from "../../components/ui/Button";
+import { SectionLoader } from "../../components/ui/Loader";
 
 export default function RequireRole({ allowedRoles = [] }) {
   const { role, isLoading } = useAuth();
 
   if (isLoading) {
     return (
-      <div className="flex min-h-[40vh] items-center justify-center">
-        <p className="text-sm text-slate-500">Checking permissions...</p>
-      </div>
+      <SectionLoader
+        label="Checking permissions"
+        className="min-h-[40vh]"
+      />
     );
   }
 

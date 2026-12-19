@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { MessageSquare } from "lucide-react";
 import CoachMessage from "./CoachMessage";
+import { InlineLoader } from "../../../components/ui/Loader";
 
 const TOPIC_EXAMPLES = [
   "Career planning",
@@ -60,12 +61,9 @@ export default function CoachMessageList({
       ))}
 
       {isPending && (
-        <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-blue-600" />
-          </div>
-          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-500">
-            Generating response...
+        <div className="flex items-center">
+          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-2">
+            <InlineLoader label="Generating response..." size="sm" />
           </div>
         </div>
       )}

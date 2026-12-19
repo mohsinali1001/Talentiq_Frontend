@@ -1,17 +1,13 @@
-
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../providers/AuthProvider";
+import { FullScreenLoader } from "../../components/ui/Loader";
 
 export default function RequireAuth() {
   const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f8fafc]">
-        <p className="text-sm text-slate-500">Loading your account...</p>
-      </div>
-    );
+    return <FullScreenLoader label="Loading your account" />;
   }
 
   if (!isAuthenticated) {

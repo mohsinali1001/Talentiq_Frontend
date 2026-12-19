@@ -1,19 +1,88 @@
-
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="TalentIQ helps students understand career readiness, develop skills, and discover career opportunities."
-    />
-    <meta name="theme-color" content="#f8fafc" />
-    <title>TalentIQ — Career Intelligence Platform</title>
-    <link rel="icon" type="image/png" href="/brand/favicon.png" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="TalentIQ helps students understand career readiness, develop skills, and discover career opportunities." />
+  <meta name="theme-color" content="#f7f8fd" />
+  <title>TalentIQ — Career Intelligence Platform</title>
+  <link rel="icon" type="image/png" href="/brand/favicon.png" />
+  <style>
+    html,
+    body {
+      margin: 0;
+      background: #f7f8fd;
+    }
+
+    #boot-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #f7f8fd;
+      opacity: 1;
+      transition: opacity 320ms ease;
+    }
+
+    #boot-splash.boot-splash--hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #boot-splash img {
+      display: block;
+      width: min(18rem, 62vw);
+      height: auto;
+      aspect-ratio: 700 / 750;
+      user-select: none;
+      animation: boot-fade-in 280ms ease 120ms both;
+    }
+
+    @keyframes boot-fade-in {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      #boot-splash,
+      #boot-splash img {
+        transition: none;
+        animation: none;
+      }
+    }
+  </style>
+  <noscript>
+    <style>
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      #boot-splash {
+        display: none !important;
+      }
+    </style>
+  </noscript>
+</head>
+
+<body>
+  <div id="root"></div>
+  <div id="boot-splash" role="status" aria-live="polite">
+    <img src="/src/assets/preloading/talentiq-preloader.svg" alt="" aria-hidden="true" width="350" height="375" />
+  </div>
+  <noscript>TalentIQ needs JavaScript enabled to run.</noscript>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+
 </html>

@@ -4,9 +4,10 @@ import { AlertCircle, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../../../app/providers/AuthProvider";
 import { useToast } from "../../../app/providers/toastContext";
 import Button from "../../../components/ui/Button";
+import { LoadingOverlay } from "../../../components/ui/Loader";
 
 const INPUT_CLASS =
-  "w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15";
+  "w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/15";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -88,7 +89,7 @@ export default function RegisterPage() {
   return (
     <div>
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
+        <p className="text-xs font-semibold uppercase tracking-wider text-cyan-700">
           Get Started
         </p>
         <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900">
@@ -119,130 +120,133 @@ export default function RegisterPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        <div>
-          <label
-            htmlFor="register-full-name"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
-          >
-            Full name
-          </label>
-          <input
-            id="register-full-name"
-            type="text"
-            name="full_name"
-            value={form.full_name}
-            onChange={handleChange}
-            required
-            minLength={2}
-            maxLength={100}
-            autoComplete="name"
-            placeholder="Your full name"
-            className={INPUT_CLASS}
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="register-email"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
-          >
-            Email address
-          </label>
-          <input
-            id="register-email"
-            type="email"
-            name="email"
-            value={form.email}
-            onChange={handleChange}
-            required
-            autoComplete="email"
-            placeholder="you@example.com"
-            className={INPUT_CLASS}
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="register-password"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
-          >
-            Password
-          </label>
-          <div className="relative">
+      <LoadingOverlay active={isSubmitting} label="Creating your account" className="mt-6">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label
+              htmlFor="register-full-name"
+              className="mb-1.5 block text-sm font-medium text-slate-700"
+            >
+              Full name
+            </label>
             <input
-              id="register-password"
-              type={showPassword ? "text" : "password"}
-              name="password"
-              value={form.password}
+              id="register-full-name"
+              type="text"
+              name="full_name"
+              value={form.full_name}
               onChange={handleChange}
               required
-              minLength={8}
-              maxLength={128}
-              autoComplete="new-password"
-              placeholder="At least 8 characters"
-              className={`${INPUT_CLASS} pr-11`}
+              minLength={2}
+              maxLength={100}
+              autoComplete="name"
+              placeholder="Your full name"
+              className={INPUT_CLASS}
             />
-            <button
-              type="button"
-              onClick={() => setShowPassword((value) => !value)}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-              aria-label={showPassword ? "Hide password" : "Show password"}
-            >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
           </div>
-        </div>
 
-        <div>
-          <label
-            htmlFor="register-confirm-password"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
-          >
-            Confirm password
-          </label>
-          <div className="relative">
+          <div>
+            <label
+              htmlFor="register-email"
+              className="mb-1.5 block text-sm font-medium text-slate-700"
+            >
+              Email address
+            </label>
             <input
-              id="register-confirm-password"
-              type={showConfirmPassword ? "text" : "password"}
-              name="confirmPassword"
-              value={form.confirmPassword}
+              id="register-email"
+              type="email"
+              name="email"
+              value={form.email}
               onChange={handleChange}
               required
-              autoComplete="new-password"
-              placeholder="Re-enter your password"
-              className={`${INPUT_CLASS} pr-11`}
+              autoComplete="email"
+              placeholder="you@example.com"
+              className={INPUT_CLASS}
             />
-            <button
-              type="button"
-              onClick={() => setShowConfirmPassword((value) => !value)}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-              aria-label={
-                showConfirmPassword
-                  ? "Hide confirm password"
-                  : "Show confirm password"
-              }
-            >
-              {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
           </div>
-        </div>
 
-        <Button
-          type="submit"
-          size="lg"
-          isLoading={isSubmitting}
-          className="mt-2 w-full"
-        >
-          {isSubmitting ? "Creating account..." : "Create account"}
-        </Button>
-      </form>
+          <div>
+            <label
+              htmlFor="register-password"
+              className="mb-1.5 block text-sm font-medium text-slate-700"
+            >
+              Password
+            </label>
+            <div className="relative">
+              <input
+                id="register-password"
+                type={showPassword ? "text" : "password"}
+                name="password"
+                value={form.password}
+                onChange={handleChange}
+                required
+                minLength={8}
+                maxLength={128}
+                autoComplete="new-password"
+                placeholder="At least 8 characters"
+                className={`${INPUT_CLASS} pr-11`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((value) => !value)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="register-confirm-password"
+              className="mb-1.5 block text-sm font-medium text-slate-700"
+            >
+              Confirm password
+            </label>
+            <div className="relative">
+              <input
+                id="register-confirm-password"
+                type={showConfirmPassword ? "text" : "password"}
+                name="confirmPassword"
+                value={form.confirmPassword}
+                onChange={handleChange}
+                required
+                autoComplete="new-password"
+                placeholder="Re-enter your password"
+                className={`${INPUT_CLASS} pr-11`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword((value) => !value)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                aria-label={
+                  showConfirmPassword
+                    ? "Hide confirm password"
+                    : "Show confirm password"
+                }
+              >
+                {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+          </div>
+
+          <Button
+            type="submit"
+            size="lg"
+            variant="brand"
+            isLoading={isSubmitting}
+            className="mt-2 w-full"
+          >
+            {isSubmitting ? "Creating account..." : "Create account"}
+          </Button>
+        </form>
+      </LoadingOverlay>
 
       <p className="mt-6 border-t border-slate-200/80 pt-5 text-center text-sm text-slate-500">
         Already have an account?{" "}
         <Link
           to="/login"
-          className="font-semibold text-blue-600 hover:text-blue-700"
+          className="font-semibold text-indigo-600 hover:text-indigo-700"
         >
           Sign in
         </Link>

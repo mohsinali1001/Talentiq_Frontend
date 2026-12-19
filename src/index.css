@@ -25,6 +25,12 @@
   --color-border: #e2e8f0;
   --color-muted: #64748b;
   --color-heading: #0f172a;
+
+  /* Landing & authentication palette (derived from the TalentIQ logo):
+     primary = indigo, accent = cyan, neutrals = ink + mist. */
+  --color-ink: #17154a;
+  --color-ink-soft: #55598a;
+  --color-mist: #f7f8fd;
 }
 
 :root {
@@ -60,9 +66,11 @@ button {
   cursor: pointer;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 ::selection {
@@ -99,6 +107,7 @@ a {
     opacity: 0;
     transform: translateY(6px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -110,6 +119,7 @@ a {
     opacity: 0;
     transform: scale(0.98) translateY(4px);
   }
+
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -125,8 +135,100 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .animate-ui-fade-up,
   .animate-ui-scale-in {
+    animation: none;
+  }
+}
+
+/* Smooth in-page navigation (landing anchors) */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Scroll reveal: opacity + transform only, so nothing shifts the layout */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+/* Hero entrance */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-rise {
+  animation: hero-rise 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
+
+/* Very slow, small drift on two decorative preview chips */
+@keyframes float-soft {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-6px);
+  }
+}
+
+.float-soft {
+  animation: float-soft 6s ease-in-out infinite alternate;
+}
+
+/* Loader overlay: fades in after a short delay so quick operations never flash */
+@keyframes loader-overlay-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.loader-overlay {
+  animation: loader-overlay-in 240ms ease 200ms both;
+}
+
+/* Stacked skeleton cards: only the first one shows the branded loader */
+.skel-card~.skel-card .skel-card__loader {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .hero-rise,
+  .float-soft,
+  .loader-overlay {
     animation: none;
   }
 }

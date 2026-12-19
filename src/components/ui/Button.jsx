@@ -7,6 +7,8 @@ const VARIANT_CLASSES = {
     "bg-white text-slate-700 border border-slate-200/90 hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)] focus-visible:ring-slate-400",
   danger:
     "bg-red-600 text-white hover:bg-red-700 active:bg-red-800 shadow-[0_1px_2px_rgba(220,38,38,0.18)] focus-visible:ring-red-600 border border-transparent",
+  brand:
+    "bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800 shadow-[0_1px_2px_rgba(79,70,229,0.25)] focus-visible:ring-indigo-600 border border-transparent",
   ghost:
     "bg-transparent text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 focus-visible:ring-slate-400 border border-transparent",
 };
